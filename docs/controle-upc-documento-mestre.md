@@ -1,193 +1,46 @@
-# Controle UPC - Documento Mestre
+# ContasGov360 — Documento Mestre
 
-**Versão:** 3.0
-**Atualizado em:** 21/06/2026
-**Status:** documento vivo e fonte inicial de consulta.
+Atualizado em 03/12/2026. Este documento registra a visão aprovada do produto. A sequência de desenvolvimento está no [plano de execução](plano-desenvolvimento-controle-upc.md).
 
-## 1. Objetivo
+## Público e problema
 
-O Controle UPC é um sistema web para montar a Prestação de Contas de Gestão das
-Unidades Prestadoras de Contas conforme a IN 01/2025 do TCE-CE, atualizada pela
-Portaria 51/2026.
+O ContasGov360 ajuda escritórios de contabilidade e profissionais individuais a montar a Prestação de Contas de Gestão das UPCs municipais. O primeiro caso é um escritório que atende 12 prefeituras e hoje recebe documentos por e-mail. O segundo é o profissional que cuida de uma unidade, como Saúde ou Educação.
 
-O produto deve:
+O trabalho começa com uma lista de documentos e peças e termina com uma pasta organizada para entrega. A equipe precisa saber o que falta, quem deve enviar, qual versão foi revisada e quem ainda precisa assinar. Contadores locais, equipes municipais e controladorias colaboram nos itens que lhes forem atribuídos.
 
-- importar dados auxiliares dos CSVs do SIM;
-- reduzir digitação manual;
-- apresentar os modelos oficiais da IN;
-- permitir edição controlada e auditável;
-- receber anexos por modelo, campo ou responsável;
-- exportar PDF, Excel e pacote final;
-- identificar pendências;
-- usar OCR/LLM somente como assistência com confirmação humana.
+## Fluxo de trabalho
 
-## 2. Regras Centrais
+1. O escritório abre a carteira, escolhe prefeitura, exercício, UPC e período e acessa o dossiê. O profissional com uma única UPC pode entrar direto nela.
+2. O dossiê organiza itens por inciso. Escritório e colaborador municipal autorizado podem preencher dados, anexar documentos e criar solicitações. Um destinatário externo recebe acesso limitado ao item solicitado, com confirmação pelo e-mail indicado, validade e possibilidade de revogação.
+3. A equipe revisa os documentos e monta as peças. O Modelo 01, Rol de Responsáveis, é a primeira peça gerada pelo produto. Outras peças podem ser recebidas por upload conforme a matriz de entrega do exercício.
+4. Cada signatário acessa a fila de documentos e assina digitalmente a versão final dentro do sistema. Se uma peça mudar, a nova versão exige novas assinaturas.
+5. A equipe confere a pasta por incisos na web e baixa um ZIP com a mesma estrutura e os arquivos assinados preservados. O responsável faz o envio oficial pelo eContas.
 
-1. A IN 01/2025 define modelos, documentos, textos oficiais e entregas.
-2. O Manual SIM 2026 serve apenas para interpretar e importar os CSVs.
-3. O usuário não trabalha em telas chamadas Tabela 101, 109 ou similares.
-4. A tabela SIM 101 é a fonte principal do gestor da pasta.
-5. A tabela SIM 109 identifica ordenadores de despesa e não substitui a 101.
-6. Os modelos da IN são templates versionados no banco.
-7. Alterações futuras por Portaria não devem exigir reescrever o frontend.
-8. Textos oficiais da IN são bloqueados.
-9. Valores manuais ou ajustáveis precisam de origem e auditoria.
-10. Anexos pertencem ao contexto da prestação e podem ser vinculados ao modelo,
-    seção, campo ou responsável.
+## Onde entra o SIM
 
-## 3. Escopo Inicial
+O sistema consulta a [API de Dados Abertos do TCE-CE](https://api-dados-abertos.tce.ce.gov.br/sim/) para sugerir órgãos, unidades, gestores e ordenadores. Isso retira o upload de CSV do caminho do usuário. O cadastro manual faz parte do fluxo e cobre lacunas como substituições e dados ausentes.
 
-O MVP funcional é o Modelo 01 - Rol de Responsáveis.
+Os dados sugeridos têm origem e data de consulta registradas. A equipe escolhe e revisa os dados usados na peça. Quando o período ou o gestor divergem dos documentos da contabilidade, a equipe continua trabalhando e trata a situação cadastral com o Tribunal. Uma atualização da consulta não sobrescreve uma peça já emitida.
 
-O Modelo 01 deve validar o fluxo completo:
+Os requisitos e formatos de entrega são versionados por exercício. Para 2026, a matriz distingue PDFs pesquisáveis para documentos gerais e informações individualizadas por UO em XML, conforme os anexos aplicáveis. Para identificar as unidades que podem ser contratadas, usar a UPC oficial, vinculada à Unidade Gestora no manual de 2026. Uma Unidade Orçamentária pode integrar uma UPC. [Manual SIM 2026, item 4.9.1](https://www.tce.ce.gov.br/downloads/municipios/sim-documentacao-e-programas/Manual_SIM_2026_-_Municpios_vMAR-1.pdf#page=34) · [Portaria 615/2026](https://www.tce.ce.gov.br/comunicacao/noticias/7158-tce-ceara-regulamenta-envio-de-dados-para-prestacao-de-contas-de-gestao-municipais-exercicio-2026)
 
-1. abrir município, exercício, UPC, gestor e período;
-2. importar bases auxiliares do SIM;
-3. preencher dados automáticos;
-4. permitir complementação manual;
-5. anexar documentos;
-6. mostrar pendências;
-7. exportar PDF e Excel;
-8. formar o pacote final.
+## Conta, permissão e compra
 
-## 4. Arquitetura
+A conta pode ser um escritório ou um profissional individual. Cada conta tem uma carteira de prefeituras e unidades. Dois clientes podem trabalhar na mesma UPC e exercício com dossiês privados. A cobertura comprada e o acesso concedido a cada pessoa são separados.
 
-```text
-apps/web        Next.js, React, TypeScript e APIs do produto
-apps/worker     FastAPI para ETL, OCR, conversão e tarefas pesadas
-packages/shared Tipos, schemas e contratos compartilhados
-supabase        Banco, migrations, policies, storage e jobs
-docs            PRD, decisões, planos e checklists
-```
+O cliente escolhe prefeitura, exercício, UPCs específicas ou **Todas**, e o ciclo:
 
-### Stack
+| Ciclo | Preço por UPC | Exemplo com 10 UPCs |
+| --- | --- | --- |
+| Mensal | R$ 19,90 por mês | R$ 199,00 por mês |
+| Anual | R$ 118,80 por 12 meses, equivalente a R$ 9,90 por mês | R$ 1.188,00 no Pix. No cartão parcelado, mostrar juros aplicáveis, parcelas e total. |
 
-- Next.js 16, React, TypeScript e Tailwind CSS;
-- Supabase PostgreSQL, Storage e Auth futura;
-- Drizzle e migrations SQL;
-- AG Grid Community e TanStack Table;
-- PDF.js, pdf-lib e Playwright;
-- ExcelJS e SheetJS;
-- FastAPI, PyMuPDF, Tesseract e Pydantic;
-- adaptador para LLM local ou API compatível.
+A opção **Todas** usa a quantidade da contratação para calcular o preço e inclui novas UPCs oficiais da mesma prefeitura e exercício durante a vigência, sem adicional. Os termos do parcelamento dependem da confirmação com o provedor.
 
-## 5. Estado Implementado
+## Direção visual
 
-### Banco e Supabase
+O esqueleto existente de navegação, contexto e editor serve de ponto de partida. A prévia mostrará carteira, dossiê, solicitação de documentos, Modelo 01, assinaturas, pasta final, contratação e apresentação pública. A prioridade visual é deixar claros o município, o exercício, a UPC, a pendência e a próxima ação.
 
-- projeto Supabase remoto vinculado;
-- domínio de município, exercício, UG, UO, UPC, gestão e prestação;
-- lotes de importação, arquivos, erros e jobs;
-- staging bruta do SIM;
-- anexos e auditoria;
-- templates versionados da IN;
-- seed inicial do Modelo 01;
-- índices de chaves estrangeiras;
-- buckets previstos para importações e anexos.
+Usar [ReUI](https://reui.io/components) e [Watermelon](https://ui.watermelon.sh/dashboards) como referências para a operação, [Holmes](https://holmes.app/) para a página pública e [21st.dev](https://21st.dev/community/components) para componentes pontuais. Haze, AdminLTE, Flowbite Svelte e Minible são referências de composição. React Bits, Transitions e Taste Skill podem orientar interações e revisão. Conferir a licença de cada componente incorporado.
 
-### Templates
-
-- migration de templates versionados aplicada;
-- Modelo 01 registrado com seções, quadros e campos;
-- carregador reutilizável de templates;
-- editor genérico;
-- rota dinâmica `/modelos/[codigo]`;
-- APIs genéricas de valores e anexos.
-
-### Contexto da Prestação
-
-- `POST /api/contextos/abrir`;
-- `GET /api/contextos/recentes`;
-- contexto real com município, exercício, UG, UPC, gestor e período;
-- `prestacao_contas_id` real propagado aos módulos.
-
-### Frontend Aprovado Para Continuidade
-
-- `/dashboard` representa Prestação/Contexto;
-- sidebar clara;
-- topbar branca compacta;
-- barra horizontal de contexto;
-- checklist da IN;
-- progresso, prestações recentes e acessos rápidos;
-- edição do contexto aberta pelos botões Trocar UPC/Trocar Município;
-- shell completo limitado a `1440px` e centralizado em telas maiores;
-- layout de referência: Lumina Dashboard / Clean UI Interface Refinement.
-
-### Validação
-
-- `npm.cmd run lint`;
-- `npx.cmd tsc --noEmit`;
-- rota `/dashboard` validada no navegador;
-- interação do painel de troca de contexto validada;
-- largura máxima de `1440px` validada em viewport amplo.
-
-## 6. Direção Visual Oficial
-
-A área interna usa estética Corporate Modern / Flat 2.0:
-
-- fundo neutro;
-- superfícies brancas;
-- bordas finas;
-- sidebar clara;
-- tipografia Manrope;
-- azul institucional nas ações;
-- cards laterais com sombra discreta;
-- status com cores semânticas;
-- densidade adequada para trabalho administrativo.
-
-Gradientes são permitidos, mas não devem dominar a tela operacional de contexto.
-Não usar hero grande em Prestação/Contexto.
-
-O shell da aplicação tem largura máxima de `1440px`. Em monitores ultrawide,
-fica centralizado sobre fundo neutro.
-
-## 7. Pendências Principais
-
-1. Aprovação final da tela Prestação/Contexto.
-2. Refazer o Modelo 01 como planilha controlada seguindo o novo design.
-3. Concluir anexos por modelo, campo e responsável.
-4. Implementar conversão de Word, Excel e imagens para PDF.
-5. Completar parser real dos CSVs SIM.
-6. Alimentar automaticamente campos do Modelo 01.
-7. Implementar exportação PDF e Excel.
-8. Criar pacote final com anexos e índice.
-9. Aplicar RLS e autenticação antes de produção.
-10. Implementar OCR/LLM assistido após o fluxo principal.
-
-## 8. Ordem De Desenvolvimento
-
-1. Aprovar Prestação/Contexto.
-2. Implementar Modelo 01 planilha.
-3. Implementar Importação SIM.
-4. Implementar Anexos.
-5. Conectar automações SIM ao Modelo 01.
-6. Exportar PDF/Excel e consolidar pacote.
-7. Criar dashboard executivo.
-8. Aplicar segurança multiusuário.
-9. Implementar OCR/LLM.
-10. Replicar o motor para os demais modelos.
-
-## 9. Hierarquia Documental
-
-1. `docs/adr-001-modelos-in-versionados.md`
-2. `docs/decisao-visual-saas-moderno-operacional.md`
-3. `docs/design-tokens-controle-upc.md`
-4. `docs/controle-upc-documento-mestre.md`
-5. `docs/checklist-execucao-controle-upc.md`
-6. `docs/plano-controle-upc.md`
-7. `docs/prd-execucao-controle-upc.md`
-8. `docs/plano-desenvolvimento-controle-upc.md`
-9. `docs/guia-tecnico-execucao-controle-upc.md`
-
-## 10. Regra De Atualização
-
-Atualizar este documento e o checklist sempre que ocorrer:
-
-- aprovação ou rejeição de tela;
-- novo modelo da IN;
-- migration ou alteração de banco;
-- nova API;
-- mudança no fluxo SIM;
-- nova regra de anexo;
-- implementação de exportação;
-- decisão regulatória ou visual.
+O [estado do projeto](../ESTADO_DO_PROJETO.md), o plano de execução e este documento prevalecem sobre os registros anteriores à decisão de 03/12/2026 quanto a importação, acesso, ordem de entrega e estágio das telas. Para acompanhar o progresso, abra o [checklist](checklist-execucao-controle-upc.md).
