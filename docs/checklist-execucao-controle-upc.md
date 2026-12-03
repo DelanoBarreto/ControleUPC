@@ -1,7 +1,32 @@
-# Checklist De Execução - Controle UPC
+# Checklist de execução — ContasGov360
 
-**Atualizado em:** 21/06/2026
+**Atualizado em:** 03/12/2026. A ordem vigente está no [plano de execução](plano-desenvolvimento-controle-upc.md).
+
+## Evidências disponíveis
+
+- [x] Visão do SaaS aprovada e registrada no [Documento Mestre](controle-upc-documento-mestre.md).
+- [x] Base no Git com navegação, contexto, editor inicial do Modelo 01, worker e migrations iniciais.
+- [x] Consulta pública ao TCE retornou órgãos, unidades, gestores e ordenadores em amostras de Fortaleza e Sobral.
+- [ ] Trabalho local de autenticação e vínculo municipal ainda requer revisão para o modelo por conta. Esse código não acompanha os commits de documentação.
+
+## Sequência atual
+
+- [ ] Prévia navegável com dados fictícios, fluxo de trabalho e contratação demonstrativa.
+- [ ] Acesso por conta, município, exercício e UPC com testes de isolamento.
+- [ ] Dossiê, checklist por inciso, anexos e solicitações restritas a um item.
+- [ ] Cobertura da API nas 12 prefeituras, cadastro manual e Modelo 01.
+- [ ] Avaliação e integração do assinador, fila individual e validação dos PDFs.
+- [ ] Pasta web e ZIP por inciso, matriz de formatos por exercício e piloto do escritório.
+- [ ] Cobrança em sandbox, renovação mensal, parcelamento anual e inclusão de UPC em Todas.
+
+## Registro histórico anterior a 03/12/2026
+
+O registro abaixo preserva o que foi anotado na fase anterior. Os itens sobre importação de CSV, vínculo direto por município e ordem das telas descrevem aquele plano. Use a sequência atual acima para retomar. As validações históricas não equivalem a um piloto do fluxo novo.
+
+**Atualizado em:** 01/12/2026
 **Legenda:** `[x]` concluído, `[-]` parcial, `[ ]` pendente.
+
+**Regra de acesso adotada para o plano:** usuário autenticado pode ter vínculo ativo com um ou mais municípios; esse vínculo dá acesso às UPCs do município. Isso segue os documentos de arquitetura existentes e o modelo de dados atual, que relaciona a prestação à UPC e a UPC ao município. Os perfis iniciais serão `admin`, `operador`, `analista`, `visualizador` e `suporte`. O papel de suporte não terá acesso global automático. As permissões de cada perfil serão aplicadas na fase de segurança abaixo.
 
 ## 1. Regras E Documentação
 
@@ -22,8 +47,11 @@
 - [x] Migrations iniciais aplicadas.
 - [x] Storage previsto para SIM e anexos.
 - [-] Fila de jobs estruturada; execução robusta ainda precisa de fechamento.
-- [ ] Supabase Auth.
-- [ ] RLS multi-tenant.
+- [ ] Supabase Auth com sessão em cookies, login e logout.
+- [ ] Vínculo usuário/município e autorização por prestação/UPC.
+- [ ] Definir convite e criação do primeiro administrador sem cadastro público aberto.
+- [ ] RLS multi-tenant nas tabelas e Storage.
+- [ ] Matriz de permissões por perfil aplicada no servidor e no banco.
 
 ## 3. Banco E Domínio
 
@@ -62,7 +90,7 @@
 - [-] Anexos iniciais por template/campo.
 - [ ] Refazer visual como planilha controlada moderna.
 - [ ] Exibir item, campo, origem, valor, status, anexo e observação.
-- [ ] Bloquear textos oficiais.
+- [-] Bloquear textos oficiais: a API de valores de template já recusa campos não editáveis e oficiais; revisar todas as rotas e cobrir os caminhos legados.
 - [ ] Alimentar gestor prioritariamente pela tabela 101.
 - [ ] Usar tabela 109 apenas para ordenadores de despesa.
 - [ ] Integrar 503, 504, 951, 952 e 953.
@@ -129,14 +157,64 @@
 - [ ] Gravação somente após confirmação humana.
 - [ ] Auditoria da sugestão e confirmação.
 
-## 11. Próxima Entrega
+## 11. Sequência de Entrega
 
-Após aprovação da tela Prestação/Contexto:
+### Etapa 1 — Segurança e acesso (bloqueia dados reais)
 
-1. criar o layout do Modelo 01;
-2. manter o mesmo shell de `1440px`;
-3. aplicar experiência de planilha controlada;
-4. mostrar origem e status por linha;
-5. implementar anexos por linha/campo;
-6. validar no navegador;
-7. solicitar aprovação antes da próxima tela.
+- [x] Revisar as rotas, cliente Supabase do servidor e migrations existentes.
+- [x] Adotar acesso por vínculo ativo de município, cobrindo suas UPCs.
+- [ ] Definir permissões de `admin`, `operador`, `analista`, `visualizador` e `suporte`.
+- [-] Criar login/logout Supabase Auth com sessão em cookies; código local implementado, falta configurar e validar com Supabase.
+- [-] Criar vínculo usuário/município no schema `controle_upc`; migration local criada, ainda não aplicada e sem bootstrap do primeiro administrador.
+- [-] Ativar RLS e policies em dados de negócio e Storage; policies locais de leitura criadas, regras de escrita independentes ainda faltam.
+- [-] Proteger rotas de API por sessão, município e perfil; guards locais adicionados, validação integrada ainda pendente.
+- [-] Validar payloads em runtime, limitar uploads e uniformizar mensagens de erro; validação inicial em contexto, importação, valores, IDs e associação de anexos ao template/campo. Extensões SIM são conferidas no servidor e layout/competência são recalculados pelo nome real do arquivo. Limites de tamanho e validação das demais entradas ainda pendentes.
+- [ ] Validar acesso sem sessão, no município permitido e em outro município.
+
+### Etapa 2 — Prestação / Contexto
+
+- [ ] Selecionar município, exercício, UPC e prestação a partir de dados autorizados.
+- [ ] Remover números e estados demonstrativos da tela inicial.
+- [ ] Calcular progresso a partir dos modelos, campos, anexos e importações reais.
+- [ ] Apresentar a tela no navegador e registrar aprovação antes de avançar para a próxima tela.
+
+### Etapa 3 — Modelo 01 (MVP)
+
+- [ ] Carregar valores existentes pela `prestacao_contas_id` na página do modelo.
+- [ ] Refazer o editor como planilha controlada derivada do template versionado.
+- [ ] Exibir item/campo, origem, valor, status, anexo e observação.
+- [ ] Manter texto oficial bloqueado também no servidor.
+- [ ] Salvar valores e observações com trilha de auditoria.
+- [ ] Exibir anexos por modelo/campo/responsável sem misturar prestações.
+- [ ] Apresentar a tela no navegador e registrar aprovação antes de avançar.
+
+### Etapa 4 — Importação SIM e preenchimento
+
+- [ ] Validar layout e competência com arquivos reais de referência.
+- [ ] Processar CSV no worker, gravar staging bruta e relacionar os dados estruturados.
+- [ ] Implementar limites, relatório de erros por arquivo/linha/campo, idempotência e reprocessamento.
+- [ ] Alimentar o gestor prioritariamente pela tabela 101 e ordenadores pela 109.
+- [ ] Integrar 503, 504, 951, 952 e 953 ao Modelo 01, com origem e revisão humana.
+
+### Etapa 5 — Anexos e exportação
+
+- [ ] Validar anexos por modelo, seção, campo e responsável.
+- [ ] Visualizar PDF e converter Word/Excel/imagem mantendo o original.
+- [ ] Gerar PDF e Excel no padrão oficial da IN.
+- [ ] Montar pacote final com índice e anexos ordenados.
+
+### Etapa 6 — Dashboard e automação assistida
+
+- [ ] Exibir pendências reais por UPC, prestação, modelo e campo.
+- [ ] Exibir anexos ausentes, importações com erro e prazos.
+- [ ] Criar extração OCR/LLM com revisão humana antes de gravar.
+
+## 12. Regras de acompanhamento
+
+- Uma etapa por vez; atualizar este checklist com evidências ao fechar cada entrega.
+- Não publicar nem alterar banco remoto sem plano de impacto, reversão e aprovação do Delano.
+- Não commitar nem fazer push sem pedido explícito.
+- Para cada tela: implementar, abrir no navegador, registrar estados e pendências, aguardar aprovação antes de seguir para a próxima tela.
+- O trabalho local atual está na branch `main`; preservar os itens locais não rastreados ao atualizar o Git.
+
+**Evidência em 01/12/2026:** `git pull --ff-only` confirmou `Already up to date`; o typecheck do app web passou (`corepack pnpm --filter @controle-upc/web typecheck`). As quatro migrations foram aplicadas somente ao Supabase local. A pilha foi parada sem apagar volumes depois que as portas 54321–54323 apareceram publicadas em `0.0.0.0`. Nenhum teste automatizado foi executado e `.env.local` não foi criado. O projeto remoto `ControleUPC` permanece inativo; listagem de migrations tentou ser consultada novamente, mas falhou enquanto o projeto estava inativo. A criação de novo projeto foi recusada pelo limite de dois projetos ativos. Nenhum banco remoto nem serviço de produção foi alterado. Padrão de banco, ambientes e nomenclatura interna estão registrados em `supabase/README.md`; manter `controle_upc` e `sim_staging` é a decisão atual do ContasGov360.
