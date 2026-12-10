@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:cloudflare": "opennextjs-cloudflare build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
@@ -22,18 +23,19 @@
     "drizzle-orm": "latest",
     "exceljs": "latest",
     "lucide-react": "latest",
-    "next": "latest",
+    "next": "16.5.0",
     "pdf-lib": "latest",
     "pdfjs-dist": "latest",
     "react": "latest",
     "react-dom": "latest",
     "react-hook-form": "latest",
     "recharts": "latest",
-    "xlsx": "latest",
     "tailwind-merge": "latest",
+    "xlsx": "latest",
     "zod": "latest"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "1.20.20",
     "@playwright/test": "latest",
     "@tailwindcss/postcss": "latest",
     "@types/node": "latest",
@@ -44,6 +46,7 @@
     "eslint-config-next": "latest",
     "tailwindcss": "latest",
     "typescript": "^5.9.2",
-    "vitest": "latest"
+    "vitest": "latest",
+    "wrangler": "4.171.0"
   }
 }

@@ -1,0 +1,96 @@
+"use client";
+
+import { FormEvent, useState } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowRight, LoaderCircle } from "lucide-react";
+import { entrar } from "./actions";
+
+type Props = {
+  redirectTo: string;
+};
+
+export function LoginForm({ redirectTo }: Props) {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [message, setMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage("");
+    setIsSubmitting(true);
+
+    try {
+      const { erro } = await entrar(email.trim().toLowerCase(), password);
+      if (erro) {
+        setMessage(erro);
+        return;
+      }
+
+      router.replace(redirectTo);
+      router.refresh();
+    } catch {
+      setMessage("O serviço de acesso está indisponível. Tente novamente mais tarde.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  return (
+    <form className="space-y-5" onSubmit={handleSubmit}>
+      <div className="space-y-2">
+        <label className="block text-sm font-medium text-[#293241]" htmlFor="email">
+          E-mail
+        </label>
+        <input
+          autoComplete="email"
+          className="min-h-12 w-full rounded-lg border border-[#cfd7e3] bg-white px-4 text-sm outline-none transition placeholder:text-[#9aa3b2] focus:border-[#1e4e8c] focus:ring-4 focus:ring-[#1e4e8c]/10"
+          id="email"
+          name="email"
+          onChange={(event) => setEmail(event.target.value)}
+          placeholder="nome@prefeitura.gov.br"
+          required
+          type="email"
+          value={email}
+        />
+      </div>
+
+      <div className="space-y-2">
+        <label className="block text-sm font-medium text-[#293241]" htmlFor="password">
+          Senha
+        </label>
+        <input
+          autoComplete="current-password"
+          className="min-h-12 w-full rounded-lg border border-[#cfd7e3] bg-white px-4 text-sm outline-none transition placeholder:text-[#9aa3b2] focus:border-[#1e4e8c] focus:ring-4 focus:ring-[#1e4e8c]/10"
+          id="password"
+          name="password"
+          onChange={(event) => setPassword(event.target.value)}
+          required
+          type="password"
+          value={password}
+        />
+      </div>
+
+      {message ? (
+        <p aria-live="polite" className="rounded-lg border border-[#f2c9c5] bg-[#fbeae9] px-3 py-2.5 text-sm text-[#8f1d16]">
+          {message}
+        </p>
+      ) : null}
+
+      <button
+        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#1e4e8c] px-4 text-sm font-semibold text-white transition hover:bg-[#163c6b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e4e8c] disabled:cursor-not-allowed disabled:opacity-60"
+        disabled={isSubmitting}
+        type="submit"
+      >
+        {isSubmitting ? <LoaderCircle aria-hidden="true" className="size-4 animate-spin" /> : null}
+        {isSubmitting ? "Entrando..." : "Entrar"}
+        {!isSubmitting ? <ArrowRight aria-hidden="true" className="size-4" /> : null}
+      </button>
+
+      <p className="text-center text-xs leading-5 text-[#7b8493]">
+        Ainda sem acesso? Solicite um convite ao administrador do sistema.
+      </p>
+    </form>
+  );
+}

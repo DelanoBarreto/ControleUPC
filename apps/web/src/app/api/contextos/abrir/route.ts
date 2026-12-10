@@ -1,57 +1,57 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getAuthenticatedUser, getMunicipalityAccessByCode, MUNICIPALITY_WRITE_PROFILES } from "@/lib/auth/server";
+import { parseJsonBody } from "@/lib/api/parse-json";
+import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
-type AbrirContextoPayload = {
-  codigo_municipio: string;
-  nome_municipio: string;
-  exercicio: number;
-  codigo_ug: string;
-  nome_ug: string;
-  nome_upc: string;
-  cpf_gestor: string;
-  nome_gestor: string;
-  periodo_inicio: string;
-  periodo_fim?: string | null;
-  tipo_prestacao?: string;
-};
+const dataSchema = z.iso.date();
+const abrirContextoSchema = z.object({
+  codigo_municipio: z.string().trim().min(1).max(20),
+  nome_municipio: z.string().trim().min(1).max(160),
+  exercicio: z.number().int().min(2000).max(2100),
+  codigo_ug: z.string().trim().min(1).max(40),
+  nome_ug: z.string().trim().min(1).max(200),
+  nome_upc: z.string().trim().min(1).max(200),
+  cpf_gestor: z.string().trim().regex(/^(?:\d{11}|\d{3}\.\d{3}\.\d{3}-\d{2})$/),
+  nome_gestor: z.string().trim().min(1).max(200),
+  periodo_inicio: dataSchema,
+  periodo_fim: dataSchema.nullable().optional(),
+  tipo_prestacao: z.string().trim().min(1).max(40).optional()
+}).superRefine((payload, context) => {
+  if (payload.periodo_fim && payload.periodo_fim < payload.periodo_inicio) {
+    context.addIssue({ code: "custom", path: ["periodo_fim"], message: "Data final anterior à inicial." });
+  }
+});
 
 export async function POST(request: Request) {
-  const payload = (await request.json()) as Partial<AbrirContextoPayload>;
-
-  const requiredFields: Array<keyof AbrirContextoPayload> = [
-    "codigo_municipio",
-    "nome_municipio",
-    "exercicio",
-    "codigo_ug",
-    "nome_ug",
-    "nome_upc",
-    "cpf_gestor",
-    "nome_gestor",
-    "periodo_inicio"
-  ];
-
-  const missing = requiredFields.filter((field) => {
-    const value = payload[field];
-    return value === undefined || value === null || String(value).trim() === "";
-  });
-
-  if (missing.length > 0) {
-    return NextResponse.json(
-      { message: "Campos obrigatorios ausentes.", missing },
-      { status: 400 }
-    );
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return NextResponse.json({ message: "Autenticação obrigatória." }, { status: 401 });
   }
 
-  const supabase = createSupabaseServerClient();
+  const parsed = await parseJsonBody(request, abrirContextoSchema);
+  if (parsed.response) return parsed.response;
+  const payload = parsed.data;
+
+  const membership = await getMunicipalityAccessByCode(
+    user.id,
+    payload.codigo_municipio,
+    MUNICIPALITY_WRITE_PROFILES
+  );
+  if (!membership) {
+    return NextResponse.json({ message: "Acesso ao municipio nao autorizado." }, { status: 403 });
+  }
+
+  const supabase = createSupabaseAdminClient();
 
   const municipioResult = await supabase
     .schema("controle_upc")
     .from("municipio")
     .upsert(
       {
-        codigo_municipio: String(payload.codigo_municipio).trim(),
-        nome: String(payload.nome_municipio).trim(),
+        codigo_municipio: payload.codigo_municipio,
+        nome: payload.nome_municipio,
         uf: "CE"
       },
       { onConflict: "codigo_municipio" }
@@ -71,7 +71,7 @@ export async function POST(request: Request) {
     .from("exercicio")
     .upsert(
       {
-        ano: Number(payload.exercicio)
+        ano: payload.exercicio
       },
       { onConflict: "ano" }
     )
@@ -92,8 +92,8 @@ export async function POST(request: Request) {
       {
         municipio_id: municipioResult.data.id,
         exercicio_id: exercicioResult.data.id,
-        codigo_ug: String(payload.codigo_ug).trim(),
-        nome_ug: String(payload.nome_ug).trim(),
+        codigo_ug: payload.codigo_ug,
+        nome_ug: payload.nome_ug,
         origem: "manual"
       },
       { onConflict: "municipio_id,exercicio_id,codigo_ug" }
@@ -116,7 +116,7 @@ export async function POST(request: Request) {
         municipio_id: municipioResult.data.id,
         exercicio_id: exercicioResult.data.id,
         unidade_gestora_id: unidadeGestoraResult.data.id,
-        nome: String(payload.nome_upc).trim(),
+        nome: payload.nome_upc,
         situacao: "ativa",
         origem: "manual"
       },
@@ -132,16 +132,16 @@ export async function POST(request: Request) {
     );
   }
 
-  const periodoInicio = String(payload.periodo_inicio).trim();
-  const periodoFim = payload.periodo_fim ? String(payload.periodo_fim).trim() : null;
-  const tipoPrestacao = payload.tipo_prestacao?.trim() || "anual";
+  const periodoInicio = payload.periodo_inicio;
+  const periodoFim = payload.periodo_fim || null;
+  const tipoPrestacao = payload.tipo_prestacao || "anual";
 
   const gestaoExistente = await supabase
     .schema("controle_upc")
     .from("gestao")
     .select("id, cpf_gestor, nome_gestor, periodo_inicio, periodo_fim")
     .eq("upc_id", upcResult.data.id)
-    .eq("cpf_gestor", String(payload.cpf_gestor).trim())
+    .eq("cpf_gestor", payload.cpf_gestor)
     .eq("periodo_inicio", periodoInicio)
     .maybeSingle();
 
@@ -159,8 +159,8 @@ export async function POST(request: Request) {
         .from("gestao")
         .insert({
           upc_id: upcResult.data.id,
-          cpf_gestor: String(payload.cpf_gestor).trim(),
-          nome_gestor: String(payload.nome_gestor).trim(),
+          cpf_gestor: payload.cpf_gestor,
+          nome_gestor: payload.nome_gestor,
           periodo_inicio: periodoInicio,
           periodo_fim: periodoFim,
           tipo_prestacao: tipoPrestacao,

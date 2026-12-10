@@ -73,9 +73,9 @@ export default function Home() {
 
             <Link
               className="inline-flex min-w-[190px] shrink-0 items-center justify-center gap-2 justify-self-end whitespace-nowrap rounded-full bg-[#101828] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-black/20 ring-1 ring-white/20 transition hover:-translate-y-0.5"
-              href="/dashboard"
+              href="/previa"
             >
-              <span>Entrar no sistema</span>
+              <span>Ver prévia do produto</span>
               <ArrowRight className="size-4 shrink-0" />
             </Link>
           </header>
@@ -104,9 +104,9 @@ export default function Home() {
               <div className="flex flex-wrap gap-3">
                 <Link
                   className="inline-flex min-w-[178px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#101828] px-6 py-3.5 text-sm font-semibold text-white shadow-xl shadow-black/25 ring-1 ring-white/20 transition hover:-translate-y-0.5"
-                  href="/dashboard"
+                  href="/piloto"
                 >
-                  <span>Entrar agora</span>
+                  <span>Entrar no piloto</span>
                   <ArrowRight className="size-4 shrink-0" />
                 </Link>
                 <Link

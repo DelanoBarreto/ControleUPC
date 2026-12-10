@@ -9,6 +9,8 @@ Sistema para escritórios de contabilidade e profissionais individuais organizar
 - [Plano de execução](docs/plano-desenvolvimento-controle-upc.md) — etapas, dependências e critérios de aceite.
 - [Checklist de execução](docs/checklist-execucao-controle-upc.md) — evidências e pendências por etapa.
 
+- [Ambiente de teste e integrações](docs/ambiente-teste-e-integracoes.md) — endereço privado, publicação e divisão dos serviços.
+
 ## Base existente
 
 - `apps/web` — aplicação Next.js com tela de contexto, editor de modelos e estruturas da importação anterior.

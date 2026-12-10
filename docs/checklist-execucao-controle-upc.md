@@ -1,6 +1,6 @@
 # Checklist de execução — ContasGov360
 
-**Atualizado em:** 03/12/2026. A ordem vigente está no [plano de execução](plano-desenvolvimento-controle-upc.md).
+**Atualizado em:** 04/12/2026. A ordem vigente está no [plano de execução](plano-desenvolvimento-controle-upc.md).
 
 ## Evidências disponíveis
 
@@ -11,7 +11,7 @@
 
 ## Sequência atual
 
-- [ ] Prévia navegável com dados fictícios, fluxo de trabalho e contratação demonstrativa.
+- [-] Prévia navegável com dados fictícios: Carteira e consulta por município implementadas e conferidas no navegador. O fluxo de escolher um município por vez foi aprovado. Dossiê demonstrativo com checklist por inciso e próxima pendência implementado. Prévia do Modelo 01 com edição, rascunho local e revisão implementada. Solicitação por item, assinaturas, pasta final e contratação demonstrativa ainda pendentes. Ver [handoff da carteira](previa/ETAPA-1-HANDOFF.md).
 - [ ] Acesso por conta, município, exercício e UPC com testes de isolamento.
 - [ ] Dossiê, checklist por inciso, anexos e solicitações restritas a um item.
 - [ ] Cobertura da API nas 12 prefeituras, cadastro manual e Modelo 01.

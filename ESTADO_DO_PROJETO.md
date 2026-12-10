@@ -1,18 +1,21 @@
 # Estado do Projeto — ContasGov360
 
-**Última atualização:** 03/12/2026. **Branch:** `main`. O repositório remoto ainda usa o nome [ControleUPC](https://github.com/DelanoBarreto/ControleUPC).
+**Última atualização:** 08/12/2026. **Branch:** `main`. O repositório remoto ainda usa o nome [ControleUPC](https://github.com/DelanoBarreto/ControleUPC).
 
 ## Onde paramos
 
-**Fase atual:** visão do SaaS e plano de execução aprovados. A base disponível no Git tem navegação, contexto da prestação, editor inicial do Modelo 01, worker, migrations iniciais e o fluxo anterior de importação. São pontos de partida para a prévia. O sistema ainda não tem piloto integrado.
+**Fase atual:** piloto integrado publicado no ambiente de testes protegido pelo Cloudflare Access. A carteira abre após login e segue conta, município, exercício, UPC e Dossiê. O Modelo 01 grava rascunhos no Supabase isolado da VPS. A prévia em `/previa` segue demonstrativa e o fluxo integrado fica em `/piloto`.
 
-**Próximo passo concreto:** criar a prévia navegável da Etapa 1, começando pela carteira do escritório com dados fictícios. A partir dela, demonstrar dossiê, solicitação por item, Modelo 01, assinaturas e pasta por incisos. Incluir a simulação de contratação em seguida. Sua execução está detalhada no [plano](docs/plano-desenvolvimento-controle-upc.md).
+**Próximo passo concreto:** liberar o acesso pessoal de Delano ao piloto por um canal seguro e fazer a validação assistida do fluxo. As solicitações de documentos virão depois, com avisos coordenados pelo AtendeFlow. O handoff visual está em [ETAPA-1-HANDOFF.md](docs/previa/ETAPA-1-HANDOFF.md).
 
 ## Decisões vigentes
 
 | Decisão | Escolha e motivo |
 | --- | --- |
 | Público e dor | Escritórios e profissionais individuais. O cenário inicial é um escritório com 12 prefeituras que recebe documentos por e-mail. O dossiê centraliza arquivos, responsáveis, revisão e pendências. |
+| Navegação da carteira | Selecionar município, depois exercício, antes de listar as UPCs. A composição depende do município e do ano. Mostrar cada UPC com código e nome e oferecer Trocar exercício e Trocar município. A carteira é a área do escritório ou do profissional após login e liberação do acesso contratado. |
+| Nome da tela | Manter Dossiê, conforme escolha do Delano. |
+| Infraestrutura | Cloudflare Workers para a aplicação web, R2 para arquivos quando necessário, Supabase para banco e login, n8n para automações e AtendeFlow para atendimento e avisos. WAHA no WhatsApp e bot de Telegram no canal correspondente. |
 | Dados do TCE | Consultar a API oficial e oferecer cadastro manual. O upload de CSV saiu do fluxo obrigatório. Divergências com o Tribunal são tratadas pela equipe e não bloqueiam a montagem. |
 | Acesso | A conta do escritório ou do profissional separa os dados. Colaboradores têm escopo por prefeitura, exercício e UPC. O destinatário de uma solicitação acessa somente o item atribuído. |
 | Saída | Assinatura digital interna e pasta web/ZIP por inciso. O usuário envia pelo eContas. |
@@ -21,10 +24,16 @@
 
 ## Evidências e limites
 
+- Supabase dedicado ativo na VPS com as seis migrações aplicadas. O gateway escuta somente em localhost e o Worker de testes chega a ele pelo túnel privado, sem DNS público para o Supabase. Instalação e reversão em [Supabase isolado para o piloto na VPS](docs/supabase-piloto-vps.md).
+
+- [Prévia privada em Cloudflare](https://contasgov360-teste.iflexus.workers.dev/previa). Página, API e arquivo estático redirecionaram ao login do Access sem sessão. Configuração, reversão e evidências do banco local em [Ambiente de teste e integrações](docs/ambiente-teste-e-integracoes.md).
+- A versão de teste `0ae12d86-dfea-479c-9d0e-24450198bb00` foi publicada. Em execução de validação do mesmo pacote do Worker, com túnel e banco reais, o navegador aprovou login, filtragem por exercício, duas contas na mesma UPC, reabertura do rascunho, revisão, perfil leitor, concorrência e saída. No endereço publicado, o teste externo confirmou o redirecionamento ao Cloudflare Access sem sessão. A entrada pelo Access e pelo login do aplicativo no endereço publicado precisa de validação com usuário autorizado.
+
 - A pesquisa confirmou respostas da API oficial para órgãos, UGs, UOs, gestores e ordenadores em amostras de Fortaleza e Sobral, em 2025 e 2026. O parâmetro de exercício usa formato como `202600`. Cobertura nas 12 prefeituras ainda pendente.
 - As alterações de login e logout, proteção inicial de rotas, vínculo municipal, migration e ajustes de validação/anexos do checkout de origem ficaram locais. Um clone novo não as recebe. O registro anterior aponta checagem TypeScript em 01/12/2026, com ambiente integrado, permissões de escrita e isolamento ainda por validar. A regra de vínculo por município precisa ser revista para trabalhar com contas.
-- O banco remoto foi registrado como inativo na última investigação, com inventário pendente. A pilha local foi parada após expor portas em todas as interfaces. Se precisar de ambiente integrado mais adiante, resolver o isolamento local ou obter aprovação para o ambiente remoto. A prévia com dados fictícios pode começar antes disso.
+- O projeto ControleUPC no Supabase gerenciado permanece inativo, com inventário pendente. O piloto usa a instância isolada na VPS.
 - O repositório do assinador ainda precisa ser localizado. O responsável pela implementação deve verificar o formato PDF e a validação antes de integrar. Pagamento real depende da prova em sandbox e das condições de parcelamento.
+- O dossiê abre pelo município, exercício e código da UPC. O checklist por inciso é ilustrativo, com detalhes de cada pendência. O Modelo 01 permite sugestão fictícia, cadastro manual, edição e revisão, com rascunho local separado por município, exercício e UPC. A integração oficial, as solicitações, as assinaturas e a pasta final ainda estão pendentes.
 
 ## Retomada em outro computador
 
