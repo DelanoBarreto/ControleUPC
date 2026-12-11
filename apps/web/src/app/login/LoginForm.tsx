@@ -45,7 +45,7 @@ export function LoginForm({ redirectTo }: Props) {
         </label>
         <input
           autoComplete="email"
-          className="min-h-12 w-full rounded-lg border border-[#cfd7e3] bg-white px-4 text-sm outline-none transition placeholder:text-[#667085] focus:border-[#1e4e8c] focus:ring-4 focus:ring-[#1e4e8c]/10"
+          className="min-h-12 w-full rounded-lg border border-[#cfd7e3] bg-white px-4 text-sm outline-none transition placeholder:text-[#667085] focus:border-[var(--azul-institucional)] focus:ring-4 focus:ring-[var(--azul-institucional)]/10"
           id="email"
           name="email"
           onChange={(event) => setEmail(event.target.value)}
@@ -62,7 +62,7 @@ export function LoginForm({ redirectTo }: Props) {
         </label>
         <input
           autoComplete="current-password"
-          className="min-h-12 w-full rounded-lg border border-[#cfd7e3] bg-white px-4 text-sm outline-none transition placeholder:text-[#667085] focus:border-[#1e4e8c] focus:ring-4 focus:ring-[#1e4e8c]/10"
+          className="min-h-12 w-full rounded-lg border border-[#cfd7e3] bg-white px-4 text-sm outline-none transition placeholder:text-[#667085] focus:border-[var(--azul-institucional)] focus:ring-4 focus:ring-[var(--azul-institucional)]/10"
           id="password"
           name="password"
           onChange={(event) => setPassword(event.target.value)}
@@ -79,7 +79,7 @@ export function LoginForm({ redirectTo }: Props) {
       ) : null}
 
       <button
-        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#1e4e8c] px-4 text-sm font-semibold text-white transition hover:bg-[#163c6b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e4e8c] disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[var(--azul-institucional)] px-4 text-sm font-semibold text-white transition hover:bg-[var(--azul-institucional-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--azul-institucional)] disabled:cursor-not-allowed disabled:opacity-60"
         disabled={isSubmitting}
         type="submit"
       >
@@ -88,7 +88,7 @@ export function LoginForm({ redirectTo }: Props) {
         {!isSubmitting ? <ArrowRight aria-hidden="true" className="size-4" /> : null}
       </button>
 
-      <p className="text-center text-xs leading-5 text-[#5b6575]">
+      <p className="text-center text-xs leading-5 text-[var(--texto-ajuda)]">
         Ainda sem acesso? Solicite um convite ao administrador do sistema.
       </p>
     </form>
