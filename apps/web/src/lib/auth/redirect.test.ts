@@ -8,9 +8,9 @@ describe("safeRedirectPath", () => {
   });
 
   it.each([undefined, "", "piloto", "//evil.com", "/\\evil.com", "https://evil.com", "/a b", "/a\nb"])(
-    "recusa %j e volta ao painel",
+    "recusa %j e volta ao piloto",
     (valor) => {
-      expect(safeRedirectPath(valor)).toBe("/dashboard");
+      expect(safeRedirectPath(valor)).toBe("/piloto");
     }
   );
 });

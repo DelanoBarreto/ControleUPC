@@ -65,10 +65,10 @@ export async function updateSupabaseSession(request: NextRequest) {
   }
 
   if (pathname === "/login" && isAuthenticated) {
-    const dashboardUrl = request.nextUrl.clone();
-    dashboardUrl.pathname = "/dashboard";
-    dashboardUrl.search = "";
-    return responseWithSessionCookies(supabaseResponse, NextResponse.redirect(dashboardUrl));
+    const pilotoUrl = request.nextUrl.clone();
+    pilotoUrl.pathname = "/piloto";
+    pilotoUrl.search = "";
+    return responseWithSessionCookies(supabaseResponse, NextResponse.redirect(pilotoUrl));
   }
 
   if (!isAuthenticated && !isPublicPath) {
