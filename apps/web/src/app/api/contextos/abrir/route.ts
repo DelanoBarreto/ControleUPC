@@ -1,3 +1,4 @@
+import { validarCpf } from "@controle-upc/shared";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -14,7 +15,7 @@ const abrirContextoSchema = z.object({
   codigo_ug: z.string().trim().min(1).max(40),
   nome_ug: z.string().trim().min(1).max(200),
   nome_upc: z.string().trim().min(1).max(200),
-  cpf_gestor: z.string().trim().regex(/^(?:\d{11}|\d{3}\.\d{3}\.\d{3}-\d{2})$/),
+  cpf_gestor: z.string().trim().refine(validarCpf, "CPF inválido."),
   nome_gestor: z.string().trim().min(1).max(200),
   periodo_inicio: dataSchema,
   periodo_fim: dataSchema.nullable().optional(),
