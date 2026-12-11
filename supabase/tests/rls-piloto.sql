@@ -11,7 +11,7 @@ insert into auth.users (id) values
 
 insert into controle_upc.municipio (id, codigo_municipio, nome)
   values ('10000000-0000-0000-0000-000000000001', 'T001', 'Município Fictício');
-insert into controle_upc.exercicio (id, ano) values ('20000000-0000-0000-0000-000000000001', 2026);
+insert into controle_upc.exercicio (id, ano) values ('20000000-0000-0000-0000-000000000001', 2099);
 insert into controle_upc.unidade_gestora (id, municipio_id, exercicio_id, codigo_ug, nome_ug) values
   ('30000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', 'UG1', 'UG 1'),
   ('30000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', 'UG2', 'UG 2');
@@ -89,7 +89,7 @@ exception when insufficient_privilege then
 end $$;
 
 reset role;
-select teste_rls.espera('auditoria registrou insert e update', (select count(*) from controle_upc.auditoria_piloto), 2);
+select teste_rls.espera('auditoria registrou insert e update', (select count(*) from controle_upc.auditoria_piloto where conta_id = '50000000-0000-0000-0000-00000000000a'), 2);
 select teste_rls.espera('auditoria guardou o autor',
   (select count(*) from controle_upc.auditoria_piloto where usuario_id = '00000000-0000-0000-0000-0000000000a1'), 2);
 
