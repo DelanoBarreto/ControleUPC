@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { opcoesCookieSessao } from "./cookies";
 import { configSessaoSupabase } from "./config-servidor";
 
 const PUBLIC_PATHS = new Set(["/", "/login", "/previa"]);
@@ -40,7 +41,7 @@ export async function updateSupabaseSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
   const supabase = createServerClient(config.url, config.key, {
     global: { fetch: config.fetch },
-    cookieOptions: { httpOnly: true, secure: process.env.SUPABASE_PILOTO_VPC === "true" },
+    cookieOptions: opcoesCookieSessao(),
     cookies: {
       getAll() {
         return request.cookies.getAll();

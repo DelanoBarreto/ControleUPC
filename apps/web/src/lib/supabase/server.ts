@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import { opcoesCookieSessao } from "./cookies";
 import { configSessaoSupabase, fetchSupabaseServidor, urlSupabaseServidor } from "./config-servidor";
 
 function requiredEnv(name: string): string {
@@ -40,7 +41,7 @@ export async function createSupabaseSessionClient() {
     config.key,
     {
       global: { fetch: config.fetch },
-      cookieOptions: { httpOnly: true, secure: process.env.SUPABASE_PILOTO_VPC === "true" },
+      cookieOptions: opcoesCookieSessao(),
       cookies: {
         getAll() {
           return cookieStore.getAll();
