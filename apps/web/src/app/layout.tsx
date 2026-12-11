@@ -5,7 +5,7 @@ import "./globals.css";
 import { SessionBar } from "./SessionBar";
 
 export const metadata: Metadata = {
-  title: "Controle UPC",
+  title: "ContasGov360",
   description: "Sistema de prestacao de contas de UPC conforme IN 01/2025."
 };
 

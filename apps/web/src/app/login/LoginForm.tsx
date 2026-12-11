@@ -45,7 +45,7 @@ export function LoginForm({ redirectTo }: Props) {
         </label>
         <input
           autoComplete="email"
-          className="min-h-12 w-full rounded-lg border border-[#cfd7e3] bg-white px-4 text-sm outline-none transition placeholder:text-[#9aa3b2] focus:border-[#1e4e8c] focus:ring-4 focus:ring-[#1e4e8c]/10"
+          className="min-h-12 w-full rounded-lg border border-[#cfd7e3] bg-white px-4 text-sm outline-none transition placeholder:text-[#667085] focus:border-[#1e4e8c] focus:ring-4 focus:ring-[#1e4e8c]/10"
           id="email"
           name="email"
           onChange={(event) => setEmail(event.target.value)}
@@ -62,7 +62,7 @@ export function LoginForm({ redirectTo }: Props) {
         </label>
         <input
           autoComplete="current-password"
-          className="min-h-12 w-full rounded-lg border border-[#cfd7e3] bg-white px-4 text-sm outline-none transition placeholder:text-[#9aa3b2] focus:border-[#1e4e8c] focus:ring-4 focus:ring-[#1e4e8c]/10"
+          className="min-h-12 w-full rounded-lg border border-[#cfd7e3] bg-white px-4 text-sm outline-none transition placeholder:text-[#667085] focus:border-[#1e4e8c] focus:ring-4 focus:ring-[#1e4e8c]/10"
           id="password"
           name="password"
           onChange={(event) => setPassword(event.target.value)}
@@ -88,7 +88,7 @@ export function LoginForm({ redirectTo }: Props) {
         {!isSubmitting ? <ArrowRight aria-hidden="true" className="size-4" /> : null}
       </button>
 
-      <p className="text-center text-xs leading-5 text-[#7b8493]">
+      <p className="text-center text-xs leading-5 text-[#5b6575]">
         Ainda sem acesso? Solicite um convite ao administrador do sistema.
       </p>
     </form>

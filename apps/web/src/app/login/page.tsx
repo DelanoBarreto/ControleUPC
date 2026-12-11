@@ -1,14 +1,10 @@
 import { LockKeyhole, ShieldCheck } from "lucide-react";
+import { safeRedirectPath } from "@/lib/auth/redirect";
 import { LoginForm } from "./LoginForm";
 
 type LoginPageProps = {
   searchParams?: Promise<{ next?: string }>;
 };
-
-function safeRedirectPath(value?: string) {
-  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || /[\\\x00-\x20]/.test(value)) return "/dashboard";
-  return value;
-}
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = searchParams ? await searchParams : undefined;
@@ -44,7 +40,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           </div>
         </div>
 
-        <p className="mt-16 text-xs leading-5 text-[#7b8493]">
+        <p className="mt-16 text-xs leading-5 text-[#5b6575]">
           O acesso é concedido pelo administrador do sistema. Se você ainda não tem uma conta, solicite um convite.
         </p>
       </section>
