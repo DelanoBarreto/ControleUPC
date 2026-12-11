@@ -20,7 +20,7 @@ Ordem atual:
 4. `20261130195232_contasgov360_acesso_municipal.sql` — vínculo de usuário/município e policies iniciais.
 5. `20261205013351_contasgov360_piloto_por_conta.sql` — conta, membros, escopo por UPC e rascunho do Modelo 01. Verificada em PostgreSQL local isolado. Aplicada no ambiente local isolado; aplicação remota pendente.
 6. `20261205141549_contasgov360_carteira_e_revisao_piloto.sql` — carteira autorizada com segurança por linha e controle de edição concorrente. Verificada junto ao fluxo web em ambiente local isolado.
-7. `20261210150000_contasgov360_endurece_rascunho_e_auditoria_piloto.sql` — políticas do piloto comparam o usuário explicitamente e cada gravação do Modelo 01 gera uma linha em `auditoria_piloto`. **Pronta, aguardando aplicar** no banco do piloto (ver aprovação do Delano). Testada em banco descartável com `tests/rls-piloto.sql`; reversão em `rollbacks/`.
+7. `supabase/preparadas/20261210150000_contasgov360_endurece_rascunho_e_auditoria_piloto.sql` (fora de `migrations/` de propósito) — políticas do piloto comparam o usuário explicitamente e cada gravação do Modelo 01 gera uma linha em `auditoria_piloto`. **Pronta, aguardando aplicar** no banco do piloto (ver aprovação do Delano). Testada em banco descartável com `tests/rls-piloto.sql`; reversão em `rollbacks/`.
 
 O projeto Supabase remoto que aparece com nome antigo `ControleUPC` está inativo. As migrations e os dados remotos não puderam ser conferidos nesta sessão: a consulta de migrations falhou enquanto o projeto está pausado. Há documentação histórica que relata aplicações anteriores; ela não confirma o estado remoto atual.
 

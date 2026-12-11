@@ -1,3 +1,6 @@
+-- PREPARADA, NÃO APLICADA. Fica fora de supabase/migrations/ de propósito, para nenhum `supabase db push`
+-- aplicar por engano. Só aplicar com aprovação do Delano, primeiro em banco descartável. Depois de
+-- aprovada e aplicada, mover para supabase/migrations/.
 -- Endurece as políticas do piloto e registra quem alterou cada rascunho.
 -- Desfazer: supabase/rollbacks/20261210150000_contasgov360_endurece_rascunho_e_auditoria_piloto_down.sql
 -- Verificar: supabase/tests/rls-piloto.sql (em banco descartável).
