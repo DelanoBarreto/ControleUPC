@@ -155,16 +155,9 @@ export async function POST(request: Request) {
   const { data: municipio, error: municipioError } = await supabase
     .schema("controle_upc")
     .from("municipio")
-    .upsert(
-      {
-        codigo_municipio: payload.codigo_municipio,
-        nome: payload.codigo_municipio,
-        uf: "CE"
-      },
-      { onConflict: "codigo_municipio" }
-    )
     .select("id")
-    .single();
+    .eq("id", membership.municipioId)
+    .maybeSingle();
 
   if (municipioError || !municipio) {
     return NextResponse.json(
