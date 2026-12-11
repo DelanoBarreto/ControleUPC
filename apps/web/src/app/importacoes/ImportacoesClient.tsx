@@ -364,8 +364,6 @@ export default function ImportacoesClient({
                     onChange={(event) => appendFiles(event.target.files)}
                     type="file"
                     accept=".csv,.bas,.lco,.cpf,.txt,.xls,.xlsx,.doc,.docx"
-                    // @ts-expect-error - browsers support folder upload via webkitdirectory
-                    webkitdirectory="true"
                   />
                   <button
                     className="inline-flex min-w-[140px] items-center justify-center gap-2 rounded-full bg-[#101828] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-slate-300 transition hover:-translate-y-0.5"
@@ -377,7 +375,11 @@ export default function ImportacoesClient({
                   </button>
                   <button
                     className="inline-flex min-w-[150px] items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-                    onClick={() => folderInputRef.current?.click()}
+                    onClick={() => {
+                      const input = folderInputRef.current;
+                      input?.setAttribute("webkitdirectory", "");
+                      input?.click();
+                    }}
                     type="button"
                   >
                     <FolderOpen className="size-4" />

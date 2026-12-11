@@ -1,5 +1,7 @@
 # Modelo 01 Continuidade Implementation Plan
 
+> **Ultrapassado (auditoria de 10/12/2026).** Plano de junho/2026. Vale o [ESTADO_DO_PROJETO.md](../../../ESTADO_DO_PROJETO.md).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** completar a continuidade do Modelo 01 com carregamento confiavel por `prestacao_contas_id`, edicao controlada e anexos vinculados.

@@ -1,13 +1,26 @@
+import hmac
+import os
 from datetime import datetime, timezone
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
 
 from .schemas import ArquivoDetectado, LoteImportacaoEntrada, LoteImportacaoSaida
 from .processing import processar_lote
 from .supabase_client import create_supabase_client
 from .services import detectar_competencia, detectar_layout
 
-app = FastAPI(title="Controle UPC Worker", version="0.1.0")
+app = FastAPI(title="ContasGov360 Worker", version="0.1.0")
+
+
+def exigir_token(authorization: str | None = Header(default=None)) -> None:
+    """Exige `Authorization: Bearer <WORKER_TOKEN>`. Sem token configurado, recusa tudo."""
+    esperado = os.getenv("WORKER_TOKEN", "")
+    if not esperado:
+        raise HTTPException(status_code=503, detail="Worker sem token configurado.")
+    prefixo = "Bearer "
+    recebido = authorization[len(prefixo):] if authorization and authorization.startswith(prefixo) else ""
+    if not hmac.compare_digest(recebido.encode(), esperado.encode()):
+        raise HTTPException(status_code=401, detail="Não autorizado.")
 
 
 @app.get("/health")
@@ -15,7 +28,7 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.post("/imports/analyze", response_model=LoteImportacaoSaida)
+@app.post("/imports/analyze", response_model=LoteImportacaoSaida, dependencies=[Depends(exigir_token)])
 def analyze_imports(payload: LoteImportacaoEntrada) -> LoteImportacaoSaida:
     arquivos_detectados = [
         ArquivoDetectado(
@@ -34,7 +47,7 @@ def analyze_imports(payload: LoteImportacaoEntrada) -> LoteImportacaoSaida:
     )
 
 
-@app.post("/imports/lotes/{lote_id}/process")
+@app.post("/imports/lotes/{lote_id}/process", dependencies=[Depends(exigir_token)])
 def process_import_lote(lote_id: str):
     try:
         return processar_lote(lote_id)
@@ -42,7 +55,7 @@ def process_import_lote(lote_id: str):
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
-@app.post("/jobs/process-pending")
+@app.post("/jobs/process-pending", dependencies=[Depends(exigir_token)])
 def process_pending_jobs():
     supabase = create_supabase_client()
     jobs_result = (

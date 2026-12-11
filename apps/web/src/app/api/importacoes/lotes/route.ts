@@ -1,9 +1,42 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
+import { detectarCompetencia, detectarLayout } from "@controle-upc/shared";
 
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { ImportacaoArquivoPayload, ImportacaoLotePayload } from "@/lib/supabase/types";
+import {
+  getAuthenticatedUser,
+  getMunicipalityAccessByCode,
+  getPrestacaoAccess,
+  MUNICIPALITY_WRITE_PROFILES
+} from "@/lib/auth/server";
+import { logarErro } from "@/lib/api/erros";
+import { LIMITE_ARQUIVO_IMPORTACAO_BYTES, LIMITE_LOTE_IMPORTACAO_BYTES, validarArquivo } from "@/lib/api/upload";
+import { parseJsonBody, parseJsonValue } from "@/lib/api/parse-json";
+import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
 const IMPORTS_BUCKET = "sim-imports";
+const ALLOWED_IMPORT_EXTENSIONS = new Set([
+  ".zip",
+  ".csv",
+  ".bas",
+  ".lco",
+  ".cpf",
+  ".txt",
+  ".xls",
+  ".xlsx",
+  ".doc",
+  ".docx"
+]);
+const arquivoDetectadoSchema = z.object({
+  nome_arquivo: z.string().trim().min(1).max(255),
+  layout_codigo: z.string().trim().max(80).nullable(),
+  competencia: z.string().trim().max(40).nullable()
+});
+const loteSchema = z.object({
+  codigo_municipio: z.string().trim().min(1).max(20),
+  exercicio: z.number().int().min(2000).max(2100),
+  prestacao_contas_id: z.uuid().optional(),
+  arquivos_detectados: z.array(arquivoDetectadoSchema).min(1).max(1000)
+});
 
 function sanitizeFileName(value: string) {
   return value
@@ -15,45 +48,118 @@ function sanitizeFileName(value: string) {
 
 function resolveUploadPath(file: File) {
   const relativePath = (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name;
-  return relativePath
+  const segments = relativePath
     .split("/")
     .filter(Boolean)
     .map((segment) => sanitizeFileName(segment))
-    .join("/");
+    .filter((segment) => segment !== "." && segment !== "..");
+  return segments.join("/") || sanitizeFileName(file.name);
+}
+
+function isAllowedImportFile(filename: string) {
+  const normalized = filename.toLowerCase();
+  return Array.from(ALLOWED_IMPORT_EXTENSIONS).some((extension) => normalized.endsWith(extension));
 }
 
 export async function POST(request: Request) {
-  const contentType = request.headers.get("content-type") ?? "";
-  const supabase = createSupabaseServerClient();
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return NextResponse.json({ message: "Autenticação obrigatória." }, { status: 401 });
+  }
 
-  let payload: ImportacaoLotePayload;
+  const contentType = request.headers.get("content-type") ?? "";
+  const supabase = createSupabaseAdminClient();
+
+  let payload: z.infer<typeof loteSchema>;
   let files: File[] = [];
   let jobId: string | null = null;
+  let isMultipart = false;
 
   if (contentType.includes("multipart/form-data")) {
-    const formData = await request.formData();
-    const arquivos_detectados_json = String(formData.get("arquivos_detectados") ?? "[]");
+    isMultipart = true;
+    let formData: FormData;
+    try {
+      formData = await request.formData();
+    } catch {
+      return NextResponse.json({ message: "Formulário de importação inválido." }, { status: 400 });
+    }
+
+    let detectedRaw: unknown;
+    try {
+      detectedRaw = JSON.parse(String(formData.get("arquivos_detectados") ?? "[]"));
+    } catch {
+      return NextResponse.json({ message: "Lista de arquivos da importação inválida." }, { status: 400 });
+    }
+    const parsed = parseJsonValue(detectedRaw, z.array(arquivoDetectadoSchema).max(1000));
+    if (parsed.response) {
+      return NextResponse.json({ message: "Lista de arquivos da importação inválida." }, { status: 400 });
+    }
     files = formData.getAll("files").filter((item): item is File => item instanceof File);
 
-    payload = {
+    const formPayload = {
       codigo_municipio: String(formData.get("codigo_municipio") ?? ""),
       exercicio: Number(formData.get("exercicio") ?? ""),
       prestacao_contas_id: String(formData.get("prestacao_contas_id") ?? "").trim() || undefined,
-      arquivos_detectados: JSON.parse(arquivos_detectados_json) as ImportacaoArquivoPayload[]
+      arquivos_detectados: parsed.data
     };
+
+    const validated = loteSchema.safeParse(formPayload);
+    if (!validated.success) {
+      return NextResponse.json({ message: "Dados recebidos inválidos." }, { status: 400 });
+    }
+    payload = validated.data;
   } else {
-    payload = (await request.json()) as ImportacaoLotePayload;
+    const parsed = await parseJsonBody(request, loteSchema);
+    if (parsed.response) return parsed.response;
+    payload = parsed.data;
   }
 
-  if (!payload.codigo_municipio.trim() || !Number.isInteger(payload.exercicio) || payload.exercicio < 2000) {
-    return NextResponse.json(
-      { message: "Municipio ou exercicio invalidos." },
-      { status: 400 }
+  const membership = await getMunicipalityAccessByCode(
+    user.id,
+    payload.codigo_municipio,
+    MUNICIPALITY_WRITE_PROFILES
+  );
+  if (!membership) {
+    return NextResponse.json({ message: "Acesso ao municipio nao autorizado." }, { status: 404 });
+  }
+
+  if (isMultipart && files.length !== payload.arquivos_detectados.length) {
+    return NextResponse.json({ message: "A lista de arquivos não corresponde aos arquivos enviados." }, { status: 400 });
+  }
+  if (files.length === 0) {
+    return NextResponse.json({ message: "Envie ao menos um arquivo para criar o lote." }, { status: 400 });
+  }
+
+  if (files.length > 0) {
+    if (files.some((file) => !isAllowedImportFile(file.name))) {
+      return NextResponse.json({ message: "Formato de arquivo não permitido para importação SIM." }, { status: 400 });
+    }
+
+    if (files.reduce((total, file) => total + file.size, 0) > LIMITE_LOTE_IMPORTACAO_BYTES) {
+      return NextResponse.json({ message: "O lote excede o limite de 100 MB." }, { status: 413 });
+    }
+    for (const file of files) {
+      const problema = await validarArquivo(file, LIMITE_ARQUIVO_IMPORTACAO_BYTES);
+      if (problema) {
+        return NextResponse.json({ message: `${file.name}: ${problema.message}` }, { status: problema.status });
+      }
+    }
+
+    const detectedNames = new Set(payload.arquivos_detectados.map((file) => file.nome_arquivo));
+    if (files.some((file) => !detectedNames.has(file.name))) {
+      return NextResponse.json({ message: "A lista de arquivos não corresponde aos arquivos enviados." }, { status: 400 });
+    }
+  }
+
+  if (payload.prestacao_contas_id) {
+    const access = await getPrestacaoAccess(
+      user.id,
+      payload.prestacao_contas_id,
+      MUNICIPALITY_WRITE_PROFILES
     );
-  }
-
-  if (!Array.isArray(payload.arquivos_detectados)) {
-    return NextResponse.json({ message: "Arquivos detectados invalidos." }, { status: 400 });
+    if (!access || access.municipioId !== membership.municipioId) {
+      return NextResponse.json({ message: "A prestação não pertence ao município autorizado." }, { status: 403 });
+    }
   }
 
   const loteId = crypto.randomUUID();
@@ -61,20 +167,14 @@ export async function POST(request: Request) {
   const { data: municipio, error: municipioError } = await supabase
     .schema("controle_upc")
     .from("municipio")
-    .upsert(
-      {
-        codigo_municipio: payload.codigo_municipio,
-        nome: payload.codigo_municipio,
-        uf: "CE"
-      },
-      { onConflict: "codigo_municipio" }
-    )
     .select("id")
-    .single();
+    .eq("id", membership.municipioId)
+    .maybeSingle();
 
   if (municipioError || !municipio) {
+    logarErro("Falha ao resolver municipio.", municipioError?.message ?? "Municipio nao localizado.");
     return NextResponse.json(
-      { message: "Falha ao resolver municipio.", detail: municipioError?.message ?? "Municipio nao localizado." },
+      { message: "Falha ao resolver municipio." },
       { status: 500 }
     );
   }
@@ -92,8 +192,9 @@ export async function POST(request: Request) {
     .single();
 
   if (exercicioError || !exercicio) {
+    logarErro("Falha ao resolver exercicio.", exercicioError?.message ?? "Exercicio nao localizado.");
     return NextResponse.json(
-      { message: "Falha ao resolver exercicio.", detail: exercicioError?.message ?? "Exercicio nao localizado." },
+      { message: "Falha ao resolver exercicio." },
       { status: 500 }
     );
   }
@@ -108,8 +209,9 @@ export async function POST(request: Request) {
   });
 
   if (loteError) {
+    logarErro("Falha ao registrar lote de importacao.", loteError.message);
     return NextResponse.json(
-      { message: "Falha ao registrar lote de importacao.", detail: loteError.message },
+      { message: "Falha ao registrar lote de importacao." },
       { status: 500 }
     );
   }
@@ -134,8 +236,9 @@ export async function POST(request: Request) {
       status: "erro",
       total_erros: 1
     }).eq("id", loteId);
+    logarErro("Falha ao registrar job de processamento.", jobError?.message ?? "Job nao localizado.");
     return NextResponse.json(
-      { message: "Falha ao registrar job de processamento.", detail: jobError?.message ?? "Job nao localizado." },
+      { message: "Falha ao registrar job de processamento." },
       { status: 500 }
     );
   }
@@ -158,17 +261,20 @@ export async function POST(request: Request) {
           status: "failed",
           erro: uploadResult.error.message
         }).eq("id", jobId);
+        logarErro("Falha ao enviar arquivo para o Storage.", uploadResult.error);
         return NextResponse.json(
           {
             message: "Falha ao enviar arquivo para o Storage.",
-            detail: uploadResult.error.message,
             arquivo: file.name
           },
           { status: 500 }
         );
       }
 
-      const detected = payload.arquivos_detectados.find((item) => item.nome_arquivo === file.name);
+      const detected = {
+        layout_codigo: detectarLayout(file.name),
+        competencia: detectarCompetencia(file.name)
+      };
       const { error: arquivoError } = await supabase.schema("controle_upc").from("importacao_arquivo").insert({
         lote_id: loteId,
         nome_original: file.name,
@@ -187,10 +293,10 @@ export async function POST(request: Request) {
           status: "failed",
           erro: arquivoError.message
         }).eq("id", jobId);
+        logarErro("Falha ao registrar arquivo do lote.", arquivoError);
         return NextResponse.json(
           {
             message: "Falha ao registrar arquivo do lote.",
-            detail: arquivoError.message,
             arquivo: file.name
           },
           { status: 500 }

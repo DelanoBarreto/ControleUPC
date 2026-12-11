@@ -48,13 +48,13 @@ export default function Home() {
         </div>
 
         <div className="relative mx-auto max-w-7xl px-6 py-6">
-          <header className="grid grid-cols-[1fr_auto] items-center gap-4 rounded-full border border-white/15 bg-white/10 px-4 py-3 backdrop-blur md:grid-cols-[1fr_auto_1fr]">
+          <header className="grid grid-cols-1 items-center gap-3 rounded-3xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur sm:grid-cols-[1fr_auto] sm:gap-4 sm:rounded-full md:grid-cols-[1fr_auto_1fr]">
             <div className="flex min-w-0 items-center gap-3">
               <div className="flex size-10 items-center justify-center rounded-full bg-white/15">
                 <Layers3 className="size-5" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/70">Controle UPC</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/70">ContasGov360</p>
                 <p className="text-sm font-medium">Prestação de contas municipal</p>
               </div>
             </div>
@@ -72,25 +72,16 @@ export default function Home() {
             </div>
 
             <Link
-              className="inline-flex min-w-[190px] shrink-0 items-center justify-center gap-2 justify-self-end whitespace-nowrap rounded-full bg-[#101828] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-black/20 ring-1 ring-white/20 transition hover:-translate-y-0.5"
-              href="/dashboard"
+              className="inline-flex shrink-0 items-center justify-center gap-2 justify-self-stretch whitespace-nowrap rounded-full bg-[#101828] px-5 py-2.5 sm:min-w-[190px] sm:justify-self-end text-sm font-semibold text-white shadow-lg shadow-black/20 ring-1 ring-white/20 transition hover:-translate-y-0.5"
+              href="/previa"
             >
-              <span>Entrar no sistema</span>
+              <span>Ver prévia do produto</span>
               <ArrowRight className="size-4 shrink-0" />
             </Link>
           </header>
 
           <div className="grid gap-10 pb-16 pt-12 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:pb-20 lg:pt-20">
             <div className="max-w-2xl space-y-7">
-              <div className="flex flex-wrap gap-2">
-                <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-white/90">
-                  Landing page
-                </span>
-                <span className="rounded-full bg-black/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-white/85">
-                  Interface SaaS moderna
-                </span>
-              </div>
-
               <div className="space-y-5">
                 <h1 className="max-w-xl text-5xl font-semibold leading-[1.02] tracking-tight md:text-6xl">
                   Prestação de contas da UPC com eficiência, controle e segurança.
@@ -104,9 +95,9 @@ export default function Home() {
               <div className="flex flex-wrap gap-3">
                 <Link
                   className="inline-flex min-w-[178px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#101828] px-6 py-3.5 text-sm font-semibold text-white shadow-xl shadow-black/25 ring-1 ring-white/20 transition hover:-translate-y-0.5"
-                  href="/dashboard"
+                  href="/piloto"
                 >
-                  <span>Entrar agora</span>
+                  <span>Entrar no piloto</span>
                   <ArrowRight className="size-4 shrink-0" />
                 </Link>
                 <Link

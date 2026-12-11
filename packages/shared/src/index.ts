@@ -55,3 +55,5 @@ export {
   detectarCompetencia,
   detectarLayout
 } from "./importacao";
+
+export { formatarCnpj, formatarCpf, validarCnpj, validarCpf } from "./documentos";
