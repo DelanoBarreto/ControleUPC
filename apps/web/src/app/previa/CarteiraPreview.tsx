@@ -12,7 +12,7 @@ import {
   Search
 } from "lucide-react";
 import { DossiePreview } from "./DossiePreview";
-import { Modelo01Preview } from "./Modelo01Preview";
+import { Modelo01Preview } from "@/components/modelo01/Modelo01Preview";
 
 type Situacao = "Em andamento" | "Aguardando documentos" | "Revisão" | "Pronta para assinatura";
 

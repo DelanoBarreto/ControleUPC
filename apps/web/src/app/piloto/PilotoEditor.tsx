@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import { EditorRol } from "@/app/previa/Modelo01Preview";
-import type { ContextoUpc, RascunhoRol } from "@/app/previa/modelo01-rascunho";
+import { EditorRol } from "@/components/modelo01/Modelo01Preview";
+import type { ContextoUpc, RascunhoRol } from "@/components/modelo01/modelo01-rascunho";
 import { guardarModelo01 } from "./actions";
 
 export function PilotoEditor({ contexto, conta, upc, inicial, versao, somenteLeitura }: {

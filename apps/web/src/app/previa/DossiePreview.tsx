@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { useRascunhoRol, type ContextoUpc } from "./modelo01-rascunho";
+import { useRascunhoRol, type ContextoUpc } from "@/components/modelo01/modelo01-rascunho";
 
 const checklist = [
   { inciso: "I", titulo: "Modelo 01 · Rol de Responsáveis", acao: "Conferir nomes, funções e períodos de gestão." },
