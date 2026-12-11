@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { logarErro, MENSAGEM_ERRO_GENERICA } from "@/lib/api/erros";
+import { LIMITE_ANEXO_BYTES, validarArquivo } from "@/lib/api/upload";
 
 import { getAuthenticatedUser, getPrestacaoAccess, MUNICIPALITY_WRITE_PROFILES } from "@/lib/auth/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
@@ -166,6 +167,11 @@ export async function POST(request: Request, context: RouteContext) {
       },
       { status: 400 }
     );
+  }
+
+  const problemaArquivo = await validarArquivo(arquivo, LIMITE_ANEXO_BYTES);
+  if (problemaArquivo) {
+    return NextResponse.json({ message: problemaArquivo.message }, { status: problemaArquivo.status });
   }
 
   const supabase = createSupabaseAdminClient();

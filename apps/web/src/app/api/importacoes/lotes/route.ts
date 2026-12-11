@@ -8,7 +8,8 @@ import {
   getPrestacaoAccess,
   MUNICIPALITY_WRITE_PROFILES
 } from "@/lib/auth/server";
-import { logarErro, MENSAGEM_ERRO_GENERICA } from "@/lib/api/erros";
+import { logarErro } from "@/lib/api/erros";
+import { LIMITE_ARQUIVO_IMPORTACAO_BYTES, LIMITE_LOTE_IMPORTACAO_BYTES, validarArquivo } from "@/lib/api/upload";
 import { parseJsonBody, parseJsonValue } from "@/lib/api/parse-json";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
@@ -132,6 +133,16 @@ export async function POST(request: Request) {
   if (files.length > 0) {
     if (files.some((file) => !isAllowedImportFile(file.name))) {
       return NextResponse.json({ message: "Formato de arquivo não permitido para importação SIM." }, { status: 400 });
+    }
+
+    if (files.reduce((total, file) => total + file.size, 0) > LIMITE_LOTE_IMPORTACAO_BYTES) {
+      return NextResponse.json({ message: "O lote excede o limite de 100 MB." }, { status: 413 });
+    }
+    for (const file of files) {
+      const problema = await validarArquivo(file, LIMITE_ARQUIVO_IMPORTACAO_BYTES);
+      if (problema) {
+        return NextResponse.json({ message: `${file.name}: ${problema.message}` }, { status: problema.status });
+      }
     }
 
     const detectedNames = new Set(payload.arquivos_detectados.map((file) => file.nome_arquivo));
