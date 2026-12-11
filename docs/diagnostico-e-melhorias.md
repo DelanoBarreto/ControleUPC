@@ -1,5 +1,59 @@
 # ContasGov360 — Diagnóstico e melhorias
 
+## Revisão do piloto na branch de correções
+
+Base da revisão de 10/12/2026: `correcoes/2026-12-10`, commit `ae7a989`, sincronizado com a branch remota. A auditoria original está preservada abaixo, com seus identificadores e evidências. Use esta revisão para interpretar o estado atual e o [plano atualizado](plano-de-desenvolvimento.md#execução-proposta-para-o-piloto).
+
+### 1. Raio-X atual
+
+- A rota integrada `/piloto` implementa conta → município → exercício → UPC → Dossiê → Modelo 01. O Dossiê carrega o rascunho por conta e UPC e mostra o estado do Modelo 01. O salvamento usa a sessão do usuário e a versão do rascunho. [`page.tsx:29`](../apps/web/src/app/piloto/page.tsx#L29), [`page.tsx:94`](../apps/web/src/app/piloto/page.tsx#L94), [`actions.ts:15`](../apps/web/src/app/piloto/actions.ts#L15).
+- A `/previa` usa carteira fictícia e armazena o rascunho no navegador. O editor é compartilhado entre as duas rotas. Solicitações de documentos, assinatura e entrega ao eContas continuam etapas de produto a validar. [`CarteiraPreview.tsx:33`](../apps/web/src/app/previa/CarteiraPreview.tsx#L33), [`modelo01-rascunho.ts:41`](../apps/web/src/components/modelo01/modelo01-rascunho.ts#L41), [estado do projeto](../ESTADO_DO_PROJETO.md).
+- O arquivo de estado ainda descreve `main` e trabalho local. O Git registra o piloto em `3d6fcfe`, o redirecionamento para `/piloto` em `e77a0c7`, o limite de upload em `d1f83d9`, os testes/CI em `85505e8` e `244eb97`, e o editor compartilhado em `3356f78`. A versão efetivamente publicada requer conferência própria.
+
+### 2. Código, dados e segurança
+
+- **A1 · Controle de acesso.** O piloto consulta por conta, membro e UPC. As rotas legadas usam um cliente administrativo e vínculos municipais. É necessário decidir se essas rotas farão parte da oferta do piloto. A alteração de políticas e auditoria está em `supabase/preparadas/`; o histórico registra que foi preparada e movida para fora das migrações automáticas. Aplicação no banco e isolamento efetivo ficaram fora desta revisão. [`actions.ts:20`](../apps/web/src/app/piloto/actions.ts#L20), [`server.ts:19`](../apps/web/src/lib/auth/server.ts#L19), [roteiro de RLS](verificacao-rls.md).
+- **A2 · Consulta da carteira.** A tela de municípios busca todas as UPCs em páginas de 200 registros e deduplica os municípios em memória. A tela de exercícios faz o mesmo para o município. Isso aumenta o trabalho a cada abertura conforme cresce a carteira. A latência com uma carteira de 12 prefeituras precisa ser medida antes de alterar a consulta. [`page.tsx:50`](../apps/web/src/app/piloto/page.tsx#L50).
+- A triagem de padrões comuns no código e de nomes de arquivos sensíveis nos 15 commits recentes não apontou ocorrências. A busca foi limitada e não substitui uma varredura de segredos em todo o histórico.
+
+### 3. Interface, tipografia e espaçamento
+
+- **A3 · Contexto da navegação.** O piloto informa o título, parte do contexto e uma ação de retorno. No Dossiê e no Modelo 01, o subtítulo agrupa código, unidade, município e ano na mesma linha de texto. Uma trilha com a etapa atual e links para as seleções já feitas reduziria idas e voltas. A prévia já fornece uma referência de navegação. [`page.tsx:100`](../apps/web/src/app/piloto/page.tsx#L100), [`page.tsx:129`](../apps/web/src/app/piloto/page.tsx#L129), [`CarteiraPreview.tsx:96`](../apps/web/src/app/previa/CarteiraPreview.tsx#L96).
+- **A4 · Hierarquia das ações.** Salvar e cancelar recebem a mesma classe no formulário do responsável. O formulário já usa duas colunas no desktop e uma no celular. A melhoria cabe no componente: destacar o botão de salvar, manter cancelar como secundário e devolver o foco ao botão de origem ao fechar o formulário. [`Modelo01Preview.tsx:164`](../apps/web/src/components/modelo01/Modelo01Preview.tsx#L164), [`Modelo01Preview.module.css:25`](../apps/web/src/components/modelo01/Modelo01Preview.module.css#L25).
+
+### 4. Jornadas e estados de tela
+
+| Jornada | O que o código cobre | Ponto a melhorar |
+| --- | --- | --- |
+| Editor entra e abre o Dossiê | Login com destino padrão `/piloto`, seleção da conta e filtros em sequência | **A5.** A tela de erro oferece apenas retorno à carteira. Em falha de consulta, testar uma opção de tentar novamente com o contexto atual. O piloto também carece de um estado de carregamento dedicado à troca de etapa. [`page.tsx:154`](../apps/web/src/app/piloto/page.tsx#L154) |
+| Editor cadastra, edita e confere | Ações separadas, salvamento com confirmação, validação de datas e bloqueio de versões concorrentes | **A6.** Em conflito, o usuário recebe a instrução de reabrir o modelo. O campo digitado continua no formulário enquanto ele permanece aberto. Falta um caminho orientado para carregar a versão atual sem descartar a digitação silenciosamente. [`actions.ts:38`](../apps/web/src/app/piloto/actions.ts#L38), [`Modelo01Preview.tsx:56`](../apps/web/src/components/modelo01/Modelo01Preview.tsx#L56) |
+| Leitor consulta o Modelo 01 | A página sinaliza consulta e a ação do servidor exige perfil editor | **A7.** A interface ainda exibe ações de adicionar, editar e revisar desabilitadas. Para o leitor, exibir o estado da revisão e os dados, com indicação clara do modo consulta. [`page.tsx:104`](../apps/web/src/app/piloto/page.tsx#L104), [`Modelo01Preview.tsx:137`](../apps/web/src/components/modelo01/Modelo01Preview.tsx#L137) |
+
+### 5. Melhorias imediatas
+
+| Ordem | Ajuste | Como conferir |
+| --- | --- | --- |
+| 1 | [CRUD/Fluxo] A3 e A5. Dar contexto e recuperação às etapas do piloto. | Voltar ao exercício e ao município a partir do Dossiê e repetir uma consulta simulada que falhou, preservando as seleções. |
+| 2 | [UI/UX] A4 e A7. Diferenciar ações no editor e apresentar o modo consulta. | Conferir foco com teclado, CTA de salvamento visível, leiaute em 390 e 1280 px e ausência de ações de edição no perfil leitor. |
+| 3 | [CRUD/Fluxo] A6. Explicar conflitos e oferecer recuperação da edição. | Uma versão antiga é recusada, a versão mais nova é preservada e a digitação fica disponível até escolha do editor. |
+| 4 | [Código] A2. Medir a carteira em volume representativo. | Comparar número de consultas, linhas transferidas e tempo de resposta por etapa com uma massa fictícia de 12 prefeituras. |
+| 5 | [Segurança] A1. Conferir o isolamento e decidir o acesso ao legado. | Registrar quais rotas exercem cada modelo de acesso e validar os perfis e contas usando o roteiro em banco descartável. |
+
+### 6. Produto e próxima entrega
+
+- **Pendências por UPC.** Mostrar estado de rascunho e revisão na lista do exercício para o contador escolher onde trabalhar primeiro. Validar com uma carteira fictícia de 12 prefeituras.
+- **Solicitação de documentos.** Depois da validação do piloto, avaliar uma fila de solicitações por UPC, com situação e responsável. Validar em uma jornada assistida com um destinatário fictício antes de integrar avisos.
+- **Histórico do Modelo 01.** Depois de aprovar o alcance da auditoria, mostrar quem revisou e quando, com acesso limitado à conta. Validar se o escritório consegue explicar uma alteração sem procurar em mensagens externas.
+- **Primeiro passo recomendado:** confirmar a base do piloto em teste e implementar a orientação de navegação e recuperação, conforme a Etapa 1 do [plano atualizado](plano-de-desenvolvimento.md#execução-proposta-para-o-piloto).
+
+### Evidências desta revisão
+
+- `corepack pnpm test`: 71 testes web em 10 arquivos passaram. `corepack pnpm check`: TypeScript web e shared passaram, ESLint terminou sem erros e com dois avisos de importações sem uso nas rotas de contextos `abrir` e `recentes`.
+- Playwright local, com tráfego externo bloqueado e Chromium 1255 já instalado: login e Modelo 01 da prévia sem rolagem horizontal a 390 e 1280 px. Cadastro fictício, salvamento, reabertura após recarregar e revisão passaram na prévia. O Chromium padrão esperado pelo pacote não estava instalado, por isso a execução usou o binário existente.
+- O ambiente publicado, a autenticação integrada, as políticas aplicadas e a escrita no Supabase ficaram sem validação nesta revisão.
+
+## Auditoria original — base `238842e`
+
 Plano correspondente: [plano-de-desenvolvimento.md](plano-de-desenvolvimento.md). Estado do produto: [ESTADO_DO_PROJETO.md](../ESTADO_DO_PROJETO.md).
 
 ## Ficha resumo

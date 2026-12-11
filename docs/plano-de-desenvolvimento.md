@@ -1,5 +1,32 @@
 # ContasGov360 — Plano de desenvolvimento (correções e evolução)
 
+## Execução proposta para o piloto
+
+**Para aprovação do Delano.** Esta revisão parte de `ae7a989` na branch `correcoes/2026-12-10` e do [diagnóstico atualizado](diagnostico-e-melhorias.md#revisão-do-piloto-na-branch-de-correções). O plano anterior fica arquivado abaixo. A fila antiga de commits, redirecionamento de login, testes e limites de upload já avançou na branch. A mudança de RLS está preparada para avaliação separada.
+
+### Etapa 1 — Orientar a navegação e recuperar falhas do piloto
+
+**Prioridade alta, esforço médio.** Resolve A3 e A5 sem mudar o modelo de acesso. A primeira execução pode usar um ambiente local descartável com dados fictícios. Para atestar a versão publicada, fazer uma validação assistida com uma conta de teste autorizada em uma etapa própria.
+
+1. Em [`apps/web/src/app/piloto/page.tsx`](../apps/web/src/app/piloto/page.tsx), mapear as etapas a partir da conta autorizada, município, exercício, UPC e Modelo 01. Reusar `href` e os textos e estilos da trilha da [`CarteiraPreview.tsx`](../apps/web/src/app/previa/CarteiraPreview.tsx) como referência. Renderizar trilha semântica com links apenas para etapas anteriores autorizadas e `aria-current="page"` na etapa atual. Trocar município elimina exercício, UPC e modelo selecionados. Trocar exercício elimina UPC e modelo. Manter os nomes dos parâmetros e os links salvos.
+2. No componente `Problema`, mostrar uma mensagem amigável, a ação **Tentar novamente** e um caminho de retorno. Criar `apps/web/src/app/piloto/TentarNovamente.tsx` para repetir a consulta com `router.refresh()` no endereço atual, com estado pendente e proteção contra cliques repetidos. Manter `notFound()` para combinações inválidas ou fora do acesso. Criar `apps/web/src/app/piloto/loading.tsx` para o carregamento inicial. Verificar a troca de filtros com atraso simulado e, se a rota mantiver a tela anterior, indicar o estado pendente nos links de opções com o recurso do roteador disponível no projeto.
+3. Reusar tokens e estilos de navegação de [`globals.css`](../apps/web/src/app/globals.css) e ajustar apenas o necessário para a trilha quebrar linha em telas estreitas. Preservar os requisitos de sessão, a separação entre contas, os perfis de editor e leitor e o salvamento por versão. A reversão é a retirada das mudanças de navegação e dos componentes novos, sem passo de banco.
+4. **Aceite:** um editor passa por conta → município → exercício → UPC → Dossiê → Modelo 01, volta ao exercício e troca município com os filtros dependentes limpos. Uma consulta com falha simulada recupera o mesmo endereço quando volta a responder. Uma combinação inválida ou fora do acesso continua indisponível. A 390 e 1280 px a trilha fica legível e o usuário percorre seus links pelo teclado. O leitor continua apenas consultando e um editor consegue salvar e reabrir o rascunho de teste.
+5. **Verificação prevista:** `corepack pnpm test`, `corepack pnpm check`, `corepack pnpm build` e roteiro Playwright local com contas e UPCs fictícias. Registrar os cenários aceitos e os limites do ambiente. A verificação já feita nesta revisão está no diagnóstico.
+
+### Etapas seguintes
+
+| Ordem | Tarefa e arquivos | Aceite e dependências |
+| --- | --- | --- |
+| 2 | **Editor e modo consulta** (A4 e A7, esforço pequeno). Em `components/modelo01/Modelo01Preview.tsx` e seu CSS, destacar Salvar, devolver o foco após salvar/cancelar e omitir ações de edição para leitor. Manter mensagens e bloqueio durante gravação. | Verificar teclado, 390/1280 px e os dois perfis. Manter o editor da prévia funcional. Pode seguir após a Etapa 1. |
+| 3 | **Recuperação de conflito** (A6, esforço médio). Em `piloto/actions.ts`, `lib/piloto/rol.ts`, `piloto/PilotoEditor.tsx` e o editor compartilhado, devolver um resultado identificável de conflito e oferecer carregamento da versão atual com confirmação. Preservar os campos digitados até a escolha e evitar gravação automática. | Duas sessões editam o mesmo rascunho. A primeira gravação prevalece até uma ação consciente do segundo editor. Conferir rascunho já existente, leitor e falha de rede. Depende da Etapa 2. |
+| 4 | **Carteira em volume** (A2, esforço pequeno para medir). Medir as buscas de `piloto/page.tsx` com 12 prefeituras fictícias. Se o custo justificar, propor consultas específicas para municípios e exercícios, mantendo a ordenação e o filtro por conta. | Registrar tempo, consultas e linhas antes de propor mudança. Validar o mesmo conjunto de opções em duas contas. A implementação de mudança em SQL ou banco passa por revisão própria. |
+| 5 | **Isolamento e legado** (A1, esforço médio). Conferir `docs/verificacao-rls.md`, a migração em `supabase/preparadas/` e sua reversão. Mapear uso de rotas que dependem de `lib/auth/server.ts`. | Demonstrar em banco descartável os comportamentos previstos para editor, leitor e contas distintas. Se o legado não for necessário ao piloto, recomendar sua restrição na aplicação preservando o código. A decisão do Delano sobre o legado e qualquer aplicação da migração são aprovações próprias. |
+
+Após validar o piloto, retomar as oportunidades de produto na ordem sugerida pelo diagnóstico. Convites, assinatura, cobranças e integrações seguem sujeitos às decisões já registradas. Nesta rodada, a aprovação solicitada é para a Etapa 1.
+
+## Plano original — base `238842e`
+
 Origem: [diagnostico-e-melhorias.md](diagnostico-e-melhorias.md) (10/12/2026, commit `238842e`). Este plano **complementa** o [plano de execução de produto](plano-desenvolvimento-controle-upc.md) (03/12) e não muda nenhuma decisão do [ESTADO_DO_PROJETO.md](../ESTADO_DO_PROJETO.md).
 
 Nada aqui foi executado. A execução depende da aprovação do Delano, tarefa a tarefa para as **VERMELHAS** e de uma só vez para o **Bloco Verde**.
