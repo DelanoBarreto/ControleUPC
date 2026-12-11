@@ -1,5 +1,7 @@
 # Estado do Projeto — ContasGov360
 
+> **Auditoria de 10/12/2026:** o que foi feito, onde estão o diagnóstico e o plano e o que falta decidir estão em [docs/RETOMADA-AUDITORIA.md](docs/RETOMADA-AUDITORIA.md). Leia antes de continuar.
+
 **Última atualização:** 08/12/2026. **Branch:** `main`. O repositório remoto ainda usa o nome [ControleUPC](https://github.com/DelanoBarreto/ControleUPC).
 
 ## Onde paramos
