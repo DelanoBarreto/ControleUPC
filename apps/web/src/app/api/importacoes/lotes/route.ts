@@ -8,6 +8,7 @@ import {
   getPrestacaoAccess,
   MUNICIPALITY_WRITE_PROFILES
 } from "@/lib/auth/server";
+import { logarErro, MENSAGEM_ERRO_GENERICA } from "@/lib/api/erros";
 import { parseJsonBody, parseJsonValue } from "@/lib/api/parse-json";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
@@ -160,8 +161,9 @@ export async function POST(request: Request) {
     .maybeSingle();
 
   if (municipioError || !municipio) {
+    logarErro("Falha ao resolver municipio.", municipioError?.message ?? "Municipio nao localizado.");
     return NextResponse.json(
-      { message: "Falha ao resolver municipio.", detail: municipioError?.message ?? "Municipio nao localizado." },
+      { message: "Falha ao resolver municipio." },
       { status: 500 }
     );
   }
@@ -179,8 +181,9 @@ export async function POST(request: Request) {
     .single();
 
   if (exercicioError || !exercicio) {
+    logarErro("Falha ao resolver exercicio.", exercicioError?.message ?? "Exercicio nao localizado.");
     return NextResponse.json(
-      { message: "Falha ao resolver exercicio.", detail: exercicioError?.message ?? "Exercicio nao localizado." },
+      { message: "Falha ao resolver exercicio." },
       { status: 500 }
     );
   }
@@ -195,8 +198,9 @@ export async function POST(request: Request) {
   });
 
   if (loteError) {
+    logarErro("Falha ao registrar lote de importacao.", loteError.message);
     return NextResponse.json(
-      { message: "Falha ao registrar lote de importacao.", detail: loteError.message },
+      { message: "Falha ao registrar lote de importacao." },
       { status: 500 }
     );
   }
@@ -221,8 +225,9 @@ export async function POST(request: Request) {
       status: "erro",
       total_erros: 1
     }).eq("id", loteId);
+    logarErro("Falha ao registrar job de processamento.", jobError?.message ?? "Job nao localizado.");
     return NextResponse.json(
-      { message: "Falha ao registrar job de processamento.", detail: jobError?.message ?? "Job nao localizado." },
+      { message: "Falha ao registrar job de processamento." },
       { status: 500 }
     );
   }
@@ -245,10 +250,10 @@ export async function POST(request: Request) {
           status: "failed",
           erro: uploadResult.error.message
         }).eq("id", jobId);
+        logarErro("Falha ao enviar arquivo para o Storage.", uploadResult.error);
         return NextResponse.json(
           {
             message: "Falha ao enviar arquivo para o Storage.",
-            detail: uploadResult.error.message,
             arquivo: file.name
           },
           { status: 500 }
@@ -277,10 +282,10 @@ export async function POST(request: Request) {
           status: "failed",
           erro: arquivoError.message
         }).eq("id", jobId);
+        logarErro("Falha ao registrar arquivo do lote.", arquivoError);
         return NextResponse.json(
           {
             message: "Falha ao registrar arquivo do lote.",
-            detail: arquivoError.message,
             arquivo: file.name
           },
           { status: 500 }

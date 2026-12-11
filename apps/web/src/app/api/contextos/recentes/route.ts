@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { logarErro, MENSAGEM_ERRO_GENERICA } from "@/lib/api/erros";
 
 import { getAuthenticatedUser, getAccessibleMunicipalityIds } from "@/lib/auth/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
@@ -84,8 +85,9 @@ export async function GET() {
     .limit(8);
 
   if (prestacoesResult.error) {
+    logarErro("Falha ao listar prestacoes recentes.", prestacoesResult.error.message);
     return NextResponse.json(
-      { message: "Falha ao listar prestacoes recentes.", detail: prestacoesResult.error.message },
+      { message: "Falha ao listar prestacoes recentes." },
       { status: 500 }
     );
   }
@@ -112,15 +114,17 @@ export async function GET() {
   ]);
 
   if (upcsResult.error) {
+    logarErro("Falha ao listar UPCs recentes.", upcsResult.error.message);
     return NextResponse.json(
-      { message: "Falha ao listar UPCs recentes.", detail: upcsResult.error.message },
+      { message: "Falha ao listar UPCs recentes." },
       { status: 500 }
     );
   }
 
   if (gestoesResult.error) {
+    logarErro("Falha ao listar gestoes recentes.", gestoesResult.error.message);
     return NextResponse.json(
-      { message: "Falha ao listar gestoes recentes.", detail: gestoesResult.error.message },
+      { message: "Falha ao listar gestoes recentes." },
       { status: 500 }
     );
   }
@@ -149,16 +153,11 @@ export async function GET() {
   ]);
 
   if (municipiosResult.error || exerciciosResult.error || unidadesGestorasResult.error) {
-    return NextResponse.json(
-      {
-        message: "Falha ao montar contextos recentes.",
-        detail:
-          municipiosResult.error?.message ??
-          exerciciosResult.error?.message ??
-          unidadesGestorasResult.error?.message
-      },
-      { status: 500 }
+    logarErro(
+      "Falha ao montar contextos recentes.",
+      municipiosResult.error ?? exerciciosResult.error ?? unidadesGestorasResult.error
     );
+    return NextResponse.json({ message: "Falha ao montar contextos recentes." }, { status: 500 });
   }
 
   const upcById = byId(upcs);

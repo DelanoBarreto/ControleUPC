@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { getAuthenticatedUser, getPrestacaoAccess, MUNICIPALITY_WRITE_PROFILES } from "@/lib/auth/server";
+import { logarErro, MENSAGEM_ERRO_GENERICA } from "@/lib/api/erros";
 import { parseJsonBody } from "@/lib/api/parse-json";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
@@ -41,7 +42,8 @@ export async function POST(request: Request) {
     .single();
 
   if (campoResult.error) {
-    return NextResponse.json({ message: campoResult.error.message }, { status: 404 });
+    logarErro("modelos/templates/valores/route.ts", campoResult.error);
+    return NextResponse.json({ message: MENSAGEM_ERRO_GENERICA }, { status: 404 });
   }
 
   if (!campoResult.data.editavel || campoResult.data.texto_oficial) {
@@ -73,7 +75,8 @@ export async function POST(request: Request) {
     .single();
 
   if (error) {
-    return NextResponse.json({ message: error.message }, { status: 500 });
+    logarErro("modelos/templates/valores/route.ts", error);
+    return NextResponse.json({ message: MENSAGEM_ERRO_GENERICA }, { status: 500 });
   }
 
   return NextResponse.json({ valor: data });

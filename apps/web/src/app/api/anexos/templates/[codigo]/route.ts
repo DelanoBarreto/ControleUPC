@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { logarErro, MENSAGEM_ERRO_GENERICA } from "@/lib/api/erros";
 
 import { getAuthenticatedUser, getPrestacaoAccess, MUNICIPALITY_WRITE_PROFILES } from "@/lib/auth/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
@@ -94,7 +95,8 @@ export async function GET(request: Request, context: RouteContext) {
     .order("created_at", { ascending: false });
 
   if (error) {
-    return NextResponse.json({ message: error.message }, { status: 500 });
+    logarErro("anexos/templates/[codigo]/route.ts", error);
+    return NextResponse.json({ message: MENSAGEM_ERRO_GENERICA }, { status: 500 });
   }
 
   const anexos = await Promise.all(
@@ -203,8 +205,9 @@ export async function POST(request: Request, context: RouteContext) {
   });
 
   if (uploadResult.error) {
+    logarErro("Falha ao enviar anexo para o Storage.", uploadResult.error.message);
     return NextResponse.json(
-      { message: "Falha ao enviar anexo para o Storage.", detail: uploadResult.error.message },
+      { message: "Falha ao enviar anexo para o Storage." },
       { status: 500 }
     );
   }
@@ -233,8 +236,9 @@ export async function POST(request: Request, context: RouteContext) {
 
   if (error || !data) {
     await supabase.storage.from(ATTACHMENTS_BUCKET).remove([uploadResult.data.path]);
+    logarErro("Falha ao registrar anexo.", error?.message ?? "Anexo nao localizado.");
     return NextResponse.json(
-      { message: "Falha ao registrar anexo.", detail: error?.message ?? "Anexo nao localizado." },
+      { message: "Falha ao registrar anexo." },
       { status: 500 }
     );
   }

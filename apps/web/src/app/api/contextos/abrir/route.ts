@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { getAuthenticatedUser, getMunicipalityAccessByCode, MUNICIPALITY_WRITE_PROFILES } from "@/lib/auth/server";
+import { logarErro, MENSAGEM_ERRO_GENERICA } from "@/lib/api/erros";
 import { parseJsonBody } from "@/lib/api/parse-json";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
@@ -53,8 +54,9 @@ export async function POST(request: Request) {
     .maybeSingle();
 
   if (municipioResult.error || !municipioResult.data) {
+    logarErro("Falha ao registrar municipio.", municipioResult.error?.message);
     return NextResponse.json(
-      { message: "Falha ao registrar municipio.", detail: municipioResult.error?.message },
+      { message: "Falha ao registrar municipio." },
       { status: 500 }
     );
   }
@@ -72,8 +74,9 @@ export async function POST(request: Request) {
     .single();
 
   if (exercicioResult.error || !exercicioResult.data) {
+    logarErro("Falha ao registrar exercicio.", exercicioResult.error?.message);
     return NextResponse.json(
-      { message: "Falha ao registrar exercicio.", detail: exercicioResult.error?.message },
+      { message: "Falha ao registrar exercicio." },
       { status: 500 }
     );
   }
@@ -95,8 +98,9 @@ export async function POST(request: Request) {
     .single();
 
   if (unidadeGestoraResult.error || !unidadeGestoraResult.data) {
+    logarErro("Falha ao registrar unidade gestora.", unidadeGestoraResult.error?.message);
     return NextResponse.json(
-      { message: "Falha ao registrar unidade gestora.", detail: unidadeGestoraResult.error?.message },
+      { message: "Falha ao registrar unidade gestora." },
       { status: 500 }
     );
   }
@@ -119,8 +123,9 @@ export async function POST(request: Request) {
     .single();
 
   if (upcResult.error || !upcResult.data) {
+    logarErro("Falha ao registrar UPC.", upcResult.error?.message);
     return NextResponse.json(
-      { message: "Falha ao registrar UPC.", detail: upcResult.error?.message },
+      { message: "Falha ao registrar UPC." },
       { status: 500 }
     );
   }
@@ -139,8 +144,9 @@ export async function POST(request: Request) {
     .maybeSingle();
 
   if (gestaoExistente.error) {
+    logarErro("Falha ao consultar gestao existente.", gestaoExistente.error.message);
     return NextResponse.json(
-      { message: "Falha ao consultar gestao existente.", detail: gestaoExistente.error.message },
+      { message: "Falha ao consultar gestao existente." },
       { status: 500 }
     );
   }
@@ -163,8 +169,9 @@ export async function POST(request: Request) {
         .single();
 
   if (gestaoResult.error || !gestaoResult.data) {
+    logarErro("Falha ao registrar gestao.", gestaoResult.error?.message);
     return NextResponse.json(
-      { message: "Falha ao registrar gestao.", detail: gestaoResult.error?.message },
+      { message: "Falha ao registrar gestao." },
       { status: 500 }
     );
   }
@@ -181,8 +188,9 @@ export async function POST(request: Request) {
     .maybeSingle();
 
   if (prestacaoExistente.error) {
+    logarErro("Falha ao consultar prestacao existente.", prestacaoExistente.error.message);
     return NextResponse.json(
-      { message: "Falha ao consultar prestacao existente.", detail: prestacaoExistente.error.message },
+      { message: "Falha ao consultar prestacao existente." },
       { status: 500 }
     );
   }
@@ -203,8 +211,9 @@ export async function POST(request: Request) {
         .single();
 
   if (prestacaoResult.error || !prestacaoResult.data) {
+    logarErro("Falha ao criar prestacao.", prestacaoResult.error?.message);
     return NextResponse.json(
-      { message: "Falha ao criar prestacao.", detail: prestacaoResult.error?.message },
+      { message: "Falha ao criar prestacao." },
       { status: 500 }
     );
   }
