@@ -396,3 +396,7 @@ button:disabled {
 }
 
 .portfolio-dossier-detail .portfolio-outline-button { margin-top: 8px; }
+
+.portfolio-breadcrumb-piloto { margin-bottom: 16px; row-gap: 4px; }
+.portfolio-breadcrumb-piloto [aria-current="page"] { color: var(--portfolio-ink); font-weight: 600; overflow-wrap: anywhere; }
+.portfolio-problema-acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }

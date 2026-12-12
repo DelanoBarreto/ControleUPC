@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { ArrowLeft, ChevronRight } from "lucide-react";
+import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { exigirSessaoPiloto } from "@/lib/piloto/server";
 import { rascunhoPilotoSchema } from "@/lib/piloto/rol";
+import { montarTrilha, type Passo } from "@/lib/piloto/trilha";
 import { PilotoEditor } from "./PilotoEditor";
+import { TentarNovamente } from "./TentarNovamente";
 
 const filtrosSchema = z.object({
   conta: z.uuid().optional(),
@@ -40,7 +43,7 @@ export default async function PilotoPage({ searchParams }: { searchParams: Promi
   if (conta && !vinculo) notFound();
 
   if (!vinculo) {
-    return <Painel titulo="Escolha uma conta">
+    return <Painel titulo="Escolha uma conta" trilha={montarTrilha({})}>
       <Opcoes titulo="Contas autorizadas" itens={vinculos.data.map((item) => ({
         chave: item.conta_id, titulo: item.conta.nome, destino: href({ conta: item.conta_id })
       }))} vazio="Nenhuma conta foi liberada para este usuário." />
@@ -64,7 +67,8 @@ export default async function PilotoPage({ searchParams }: { searchParams: Promi
 
   if (!municipio) {
     const municipios = new Map(linhas.map((item) => [item.municipio_id, item.municipio]));
-    return <Painel titulo="Carteira de municípios" descricao={vinculo.conta.nome} voltar={href()} textoVoltar="Trocar conta">
+    return <Painel titulo="Carteira de municípios" descricao={vinculo.conta.nome} voltar={href()} textoVoltar="Trocar conta"
+      trilha={montarTrilha({ conta, contaNome: vinculo.conta.nome })}>
       <Opcoes titulo="Municípios autorizados" itens={[...municipios].sort((a, b) => a[1].localeCompare(b[1], "pt-BR")).map(([id, nome]) => ({
         chave: id, titulo: nome, destino: href({ conta, municipio: id })
       }))} vazio="Nenhuma UPC foi liberada para esta conta." />
@@ -76,7 +80,8 @@ export default async function PilotoPage({ searchParams }: { searchParams: Promi
 
   if (!exercicio) {
     const anos = [...new Set(linhas.map((item) => item.exercicio))].sort((a, b) => b - a);
-    return <Painel titulo={`Exercícios de ${primeiro.municipio}`} descricao={vinculo.conta.nome} voltar={anterior} textoVoltar="Trocar município">
+    return <Painel titulo={`Exercícios de ${primeiro.municipio}`} descricao={vinculo.conta.nome} voltar={anterior} textoVoltar="Trocar município"
+      trilha={montarTrilha({ conta, contaNome: vinculo.conta.nome, municipio, municipioNome: primeiro.municipio })}>
       <Opcoes titulo="Exercícios autorizados" itens={anos.map((ano) => ({
         chave: String(ano), titulo: String(ano), destino: href({ conta, municipio, exercicio: String(ano) })
       }))} />
@@ -84,7 +89,8 @@ export default async function PilotoPage({ searchParams }: { searchParams: Promi
   }
 
   if (!upc) {
-    return <Painel titulo={`Prestações de ${primeiro.municipio} · ${exercicio}`} descricao={vinculo.conta.nome} voltar={href({ conta, municipio })} textoVoltar="Trocar exercício">
+    return <Painel titulo={`Prestações de ${primeiro.municipio} · ${exercicio}`} descricao={vinculo.conta.nome} voltar={href({ conta, municipio })} textoVoltar="Trocar exercício"
+      trilha={montarTrilha({ conta, contaNome: vinculo.conta.nome, municipio, municipioNome: primeiro.municipio, exercicio })}>
       <Opcoes titulo="UPCs autorizadas" itens={linhas.sort((a, b) => a.codigo_upc.localeCompare(b.codigo_upc)).map((item) => ({
         chave: item.upc_id, titulo: `${item.codigo_upc} - ${item.unidade}`, destino: href({ conta, municipio, exercicio, upc: item.upc_id })
       }))} />
@@ -98,17 +104,21 @@ export default async function PilotoPage({ searchParams }: { searchParams: Promi
   if (rascunho && !rascunho.success) return <Problema />;
   const salvo = rascunho?.data ?? null;
   const descricao = `${primeiro.codigo_upc} - ${primeiro.unidade} · ${primeiro.municipio} · ${exercicio}`;
+  const trilhaUpc = (modelo?: "01") => montarTrilha({
+    conta, contaNome: vinculo.conta.nome, municipio, municipioNome: primeiro.municipio, exercicio,
+    upc, upcRotulo: `${primeiro.codigo_upc} - ${primeiro.unidade}`, modelo
+  });
   const contexto = { municipio: primeiro.municipio, exercicio: primeiro.exercicio, codigoUpc: primeiro.codigo_upc, unidade: primeiro.unidade };
 
   if (modelo) {
-    return <Painel titulo="Modelo 01 · Rol de Responsáveis" descricao={descricao} voltar={href({ conta, municipio, exercicio, upc })} textoVoltar="Voltar ao Dossiê">
+    return <Painel titulo="Modelo 01 · Rol de Responsáveis" descricao={descricao} voltar={href({ conta, municipio, exercicio, upc })} textoVoltar="Voltar ao Dossiê" trilha={trilhaUpc("01")}>
       {vinculo.perfil === "leitor" && <p className="portfolio-context-note">Seu acesso permite consultar o modelo.</p>}
       <PilotoEditor key={`${conta}-${upc}`} contexto={contexto} conta={vinculo.conta_id} upc={upc}
         inicial={salvo} versao={resultado.data?.versao ?? null} somenteLeitura={vinculo.perfil === "leitor"} />
     </Painel>;
   }
 
-  return <Painel titulo="Dossiê da UPC" descricao={descricao} voltar={href({ conta, municipio, exercicio })} textoVoltar="Voltar às prestações">
+  return <Painel titulo="Dossiê da UPC" descricao={descricao} voltar={href({ conta, municipio, exercicio })} textoVoltar="Voltar às prestações" trilha={trilhaUpc()}>
     <Opcoes titulo="Documentos do piloto" itens={[{
       chave: "modelo-01", titulo: `Modelo 01 · Rol de Responsáveis — ${salvo?.revisado ? "Conferido" : salvo ? "Rascunho" : "Pendente"}`,
       destino: href({ conta, municipio, exercicio, upc, modelo: "01" })
@@ -116,8 +126,8 @@ export default async function PilotoPage({ searchParams }: { searchParams: Promi
   </Painel>;
 }
 
-function Painel({ titulo, descricao, voltar, textoVoltar, children }: {
-  titulo: string; descricao?: string; voltar?: ReturnType<typeof href>; textoVoltar?: string; children: React.ReactNode;
+function Painel({ titulo, descricao, voltar, textoVoltar, trilha, children }: {
+  titulo: string; descricao?: string; voltar?: ReturnType<typeof href>; textoVoltar?: string; trilha?: Passo[]; children: React.ReactNode;
 }) {
   return <main className="portfolio-page">
     <header className="portfolio-header">
@@ -127,6 +137,12 @@ function Painel({ titulo, descricao, voltar, textoVoltar, children }: {
       </div>
     </header>
     <div className="portfolio-main">
+      {trilha && <nav aria-label="Caminho da página" className="portfolio-breadcrumb portfolio-breadcrumb-piloto">
+        {trilha.map((passo, i) => <Fragment key={`${i}-${passo.rotulo}`}>
+          {i > 0 && <ChevronRight aria-hidden="true" size={14} />}
+          {passo.query ? <Link href={href(passo.query)}>{passo.rotulo}</Link> : <span aria-current="page">{passo.rotulo}</span>}
+        </Fragment>)}
+      </nav>}
       <section className="portfolio-intro">
         <div><h1>{titulo}</h1>{descricao && <p className="portfolio-subtitle">{descricao}</p>}</div>
         {voltar && <Link className="portfolio-outline-button" href={voltar}><ArrowLeft aria-hidden="true" size={17} /> {textoVoltar}</Link>}
@@ -153,7 +169,10 @@ function Opcoes({ titulo, itens, vazio }: {
 
 function Problema() {
   return <Painel titulo="Piloto indisponível">
-    <p role="alert">Não foi possível consultar o banco do piloto.</p>
-    <Link className="portfolio-outline-button" href="/piloto">Voltar à carteira</Link>
+    <p role="alert">Não foi possível consultar o banco do piloto. Tente novamente em instantes.</p>
+    <div className="portfolio-problema-acoes">
+      <TentarNovamente />
+      <Link className="portfolio-outline-button" href="/piloto">Voltar à carteira</Link>
+    </div>
   </Painel>;
 }

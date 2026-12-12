@@ -7,9 +7,10 @@ import { entrar } from "./actions";
 
 type Props = {
   redirectTo: string;
+  senhaOpcional?: boolean;
 };
 
-export function LoginForm({ redirectTo }: Props) {
+export function LoginForm({ redirectTo, senhaOpcional = false }: Props) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -58,7 +59,7 @@ export function LoginForm({ redirectTo }: Props) {
 
       <div className="space-y-2">
         <label className="block text-sm font-medium text-[#293241]" htmlFor="password">
-          Senha
+          Senha{senhaOpcional ? " (opcional no ambiente de teste)" : ""}
         </label>
         <input
           autoComplete="current-password"
@@ -66,7 +67,7 @@ export function LoginForm({ redirectTo }: Props) {
           id="password"
           name="password"
           onChange={(event) => setPassword(event.target.value)}
-          required
+          required={!senhaOpcional}
           type="password"
           value={password}
         />

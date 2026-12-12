@@ -1,6 +1,6 @@
 # Retomada da auditoria de 10/12/2026 — ContasGov360
 
-Leia este arquivo depois do `ESTADO_DO_PROJETO.md`. Ele diz o que a auditoria fez, onde está e o que falta decidir.
+**Atualização de 12/12: o estado mais recente está em `docs/RETOMADA-2026-12-12.md`.** Leia este arquivo depois do `ESTADO_DO_PROJETO.md`. Ele diz o que a auditoria fez, onde está e o que falta decidir.
 
 ## Onde estão os documentos
 - Diagnóstico: `docs/diagnostico-e-melhorias.md`
@@ -25,7 +25,7 @@ Para levar à `main` é preciso levar o backup junto. É decisão do Delano.
 ## Pendente — decisões do Delano (nada disso foi feito)
 1. **Token do worker:** em 11/12 verificou-se que o worker do ContasGov360 não roda em lugar nenhum (nem chamador nem agendador). Só vira tarefa ao publicar o worker: definir `WORKER_TOKEN` (ver `apps/worker/README.md`).
 2. ~~Aplicar a migração preparada~~ — **FEITO em 11/12/2026** no banco do piloto (VPS), com backup em `/home/delano/backups-contasgov360/` (fora do Git). Teste `supabase/tests/rls-piloto.sql`: 13 verificações ok. Desfazer: `supabase/rollbacks/`.
-3. **Como levar as branches empilhadas à `main`.**
+3. **Como levar as branches empilhadas à `main`:** PR #1 aberto em 11/12 (merge normal, ainda não feito).
 
 ## Regras
 Banco, deploy, segredos e produção só com aprovação explícita do Delano. Commit e push só quando ele pedir. Nunca imprimir segredos. Não iniciar a pilha Supabase na VPS com portas em `0.0.0.0`.
@@ -39,3 +39,10 @@ Banco, deploy, segredos e produção só com aprovação explícita do Delano. C
 - De fora, `/previa`, `/piloto`, `/api/health` e um arquivo estático redirecionam ao login do Cloudflare Access.
 - **Ainda não validado:** login e fluxo do piloto no navegador com usuário autorizado.
 - Para compilar para a Cloudflare é preciso `pnpm` no PATH (usei um atalho temporário para `corepack pnpm`).
+
+## 12/12/2026 — login de teste e Etapa 1
+- **Decisão do Delano:** ambiente de desenvolvimento sem clientes e sem dados reais não precisa de Cloudflare Access nem de login a cada teste. A senha e o login de verdade voltam quando houver usuário real testando.
+- **Login de teste fixo no banco do piloto:** `delanoprog@gmail.com` , conta "Escritório de Teste" (editor, 2 UPCs fictícias de "Horizonte de Teste"). Credenciais também em `/home/delano/.contasgov360-login-teste` (permissão 600, fora do Git). Só vale enquanto o ambiente tiver dados fictícios: trocar a senha antes de qualquer dado real. Login conferido no serviço Auth do piloto. Para remover: apagar o usuário em `auth.users` e a conta "Escritório de Teste".
+- **Cloudflare Access:** a credencial do wrangler não alcança o Access. Desligar pelo painel (Workers e Pages → contasgov360-teste → Configurações → Domínios e rotas → workers.dev → Cloudflare Access). Para religar: ativar de novo, só com o e-mail do Delano.
+- **Etapa 1 publicada** (versão `3d12fd28-c1ce-4dec-8dcd-eb44741f8a37`; anterior `91b68c70-0aed-4223-9cad-1b7aa7f0dc93`): trilha de navegação em todas as telas do piloto e botão "Tentar novamente" nas falhas. Código local ainda **sem commit**. Telas ainda sem validação no navegador.
+- **Login só com e-mail (12/12, ambiente de testes):** a tela de login aceita `delanoprog@gmail.com` com a senha em branco. O servidor usa então uma senha interna aleatória, guardada como segredo do Worker (`LOGIN_TESTE_EMAIL` e `LOGIN_TESTE_SENHA`) e em `/home/delano/.contasgov360-login-teste` (600). Código: `apps/web/src/lib/auth/login-teste.ts` (com teste). **Em produção basta não definir esses dois segredos:** o recurso fica desligado e a senha volta a ser obrigatória. Para desligar já: `npx wrangler secret delete LOGIN_TESTE_SENHA` em `apps/web`. A senha `12345678` foi substituída. Versão publicada: `c4587b44-150a-43e9-ba9c-b1aba55ced30` (anterior `3d12fd28-c1ce-4dec-8dcd-eb44741f8a37`).

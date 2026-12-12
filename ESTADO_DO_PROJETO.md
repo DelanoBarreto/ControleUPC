@@ -1,14 +1,16 @@
 # Estado do Projeto — ContasGov360
 
+> **Retomada de 12/12/2026:** estado atual, pendências em ordem e texto para abrir um chat novo em [docs/RETOMADA-2026-12-12.md](docs/RETOMADA-2026-12-12.md).
+>
 > **Auditoria de 10/12/2026:** o que foi feito, onde estão o diagnóstico e o plano e o que falta decidir estão em [docs/RETOMADA-AUDITORIA.md](docs/RETOMADA-AUDITORIA.md). Leia antes de continuar.
 
-**Última atualização:** 11/12/2026 (publicação da versão `91b68c70` no ambiente de testes; ver docs/RETOMADA-AUDITORIA.md). Antes: 08/12/2026. **Branch:** `main`. O repositório remoto ainda usa o nome [ControleUPC](https://github.com/DelanoBarreto/ControleUPC).
+**Última atualização:** 12/12/2026 (Etapa 1 e login só com e-mail publicados no ambiente de testes, versão `c4587b44`; migração de RLS aplicada no piloto). **Branch de trabalho:** `correcoes/2026-12-10` (PR #1 aberto para a `main`). **Branch:** `main`. O repositório remoto ainda usa o nome [ControleUPC](https://github.com/DelanoBarreto/ControleUPC).
 
 ## Onde paramos
 
 **Fase atual:** piloto integrado publicado no ambiente de testes protegido pelo Cloudflare Access. A carteira abre após login e segue conta, município, exercício, UPC e Dossiê. O Modelo 01 grava rascunhos no Supabase isolado da VPS. A prévia em `/previa` segue demonstrativa e o fluxo integrado fica em `/piloto`.
 
-**Próximo passo concreto:** liberar o acesso pessoal de Delano ao piloto por um canal seguro e fazer a validação assistida do fluxo. As solicitações de documentos virão depois, com avisos coordenados pelo AtendeFlow. O handoff visual está em [ETAPA-1-HANDOFF.md](docs/previa/ETAPA-1-HANDOFF.md).
+**Próximo passo concreto:** o Delano desliga o Cloudflare Access do ambiente de testes (decisão de 12/12: ambiente de desenvolvimento não precisa dele), valida o fluxo no navegador com o login só com e-mail e o PR #1 vai à `main`. Depois seguem as Etapas 2 a 4 do [plano](docs/plano-de-desenvolvimento.md). Passo a passo e estado exato em [RETOMADA-2026-12-12.md](docs/RETOMADA-2026-12-12.md). As solicitações de documentos virão depois, com avisos coordenados pelo AtendeFlow. O handoff visual está em [ETAPA-1-HANDOFF.md](docs/previa/ETAPA-1-HANDOFF.md).
 
 ## Decisões vigentes
 
