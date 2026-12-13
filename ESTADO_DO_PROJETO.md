@@ -10,7 +10,7 @@
 
 **Fase atual:** piloto integrado publicado no ambiente de testes, sem Cloudflare Access (desligado em 12/12) e com dados fictícios. A carteira abre após login e segue conta, município, exercício, UPC e Dossiê. O Modelo 01 grava rascunhos no Supabase isolado da VPS. A prévia em `/previa` segue demonstrativa e o fluxo integrado fica em `/piloto`.
 
-**Próximo passo concreto:** Etapas 1 a 3 feitas e publicadas (versão `52cf2493`); Cloudflare Access desligado; telas do modelo antigo desligadas (404). Falta, com autorização já dada, mexer no banco do piloto (usuário leitor fictício, medir carteira em transação desfeita, limpar responsáveis de teste), testar o modo consulta e decidir a Etapa 4. Detalhes em [RETOMADA-2026-12-13.md](docs/RETOMADA-2026-12-13.md).
+**Próximo passo concreto:** Etapas 1 a 3 feitas e publicadas (versão `52cf2493`); Cloudflare Access desligado; telas do modelo antigo desligadas (404). Banco do piloto feito em 13/12 (leitor fictício, rascunho limpo, carteira medida), modo consulta testado ao vivo e Etapa 4 decidida: sem ação. Falta abrir o PR da branch e decidir a Etapa 5. Detalhes em [RETOMADA-2026-12-13.md](docs/RETOMADA-2026-12-13.md).
 
 ## Decisões vigentes
 
