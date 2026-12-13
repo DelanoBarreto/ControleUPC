@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
+import { logarErro, MENSAGEM_ERRO_GENERICA } from "@/lib/api/erros";
 
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getAuthenticatedUser, getPrestacaoAccess } from "@/lib/auth/server";
+import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
 const VERSAO_NORMATIVA_PADRAO = "in_01_2025_portaria_51_2026";
 
@@ -69,12 +72,27 @@ type OrigemSimRow = {
 };
 
 export async function GET(request: Request, context: RouteContext) {
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return NextResponse.json({ message: "Autenticação obrigatória." }, { status: 401 });
+  }
+
   const { codigo } = await context.params;
+  if (!/^[a-z0-9_]{1,64}$/.test(codigo)) {
+    return NextResponse.json({ message: "Código de template inválido." }, { status: 400 });
+  }
   const url = new URL(request.url);
   const prestacaoContasId = url.searchParams.get("prestacao_contas_id");
   const versaoNormativaCodigo = url.searchParams.get("versao") ?? VERSAO_NORMATIVA_PADRAO;
 
-  const supabase = createSupabaseServerClient();
+  const supabase = createSupabaseAdminClient();
+
+  if (prestacaoContasId && !z.uuid().safeParse(prestacaoContasId).success) {
+    return NextResponse.json({ message: "prestacao_contas_id inválido." }, { status: 400 });
+  }
+  if (prestacaoContasId && !(await getPrestacaoAccess(user.id, prestacaoContasId))) {
+    return NextResponse.json({ message: "Acesso a prestacao nao autorizado." }, { status: 404 });
+  }
 
   const versaoResult = await supabase
     .schema("controle_upc")
@@ -84,7 +102,8 @@ export async function GET(request: Request, context: RouteContext) {
     .single();
 
   if (versaoResult.error) {
-    return NextResponse.json({ message: versaoResult.error.message }, { status: 500 });
+    logarErro("modelos/templates/[codigo]/route.ts", versaoResult.error);
+    return NextResponse.json({ message: MENSAGEM_ERRO_GENERICA }, { status: 500 });
   }
 
   const templateResult = await supabase
@@ -99,7 +118,8 @@ export async function GET(request: Request, context: RouteContext) {
     .single();
 
   if (templateResult.error) {
-    return NextResponse.json({ message: templateResult.error.message }, { status: 404 });
+    logarErro("modelos/templates/[codigo]/route.ts", templateResult.error);
+    return NextResponse.json({ message: MENSAGEM_ERRO_GENERICA }, { status: 404 });
   }
 
   const template = templateResult.data as TemplateRow;
@@ -126,7 +146,8 @@ export async function GET(request: Request, context: RouteContext) {
 
   const erroEstrutura = secoesResult.error ?? quadrosResult.error ?? camposResult.error;
   if (erroEstrutura) {
-    return NextResponse.json({ message: erroEstrutura.message }, { status: 500 });
+    logarErro("modelos/templates/[codigo]/route.ts", erroEstrutura);
+    return NextResponse.json({ message: MENSAGEM_ERRO_GENERICA }, { status: 500 });
   }
 
   const campos = (camposResult.data ?? []) as CampoRow[];
@@ -153,7 +174,8 @@ export async function GET(request: Request, context: RouteContext) {
 
   const erroDados = valoresResult.error ?? origensResult.error;
   if (erroDados) {
-    return NextResponse.json({ message: erroDados.message }, { status: 500 });
+    logarErro("modelos/templates/[codigo]/route.ts", erroDados);
+    return NextResponse.json({ message: MENSAGEM_ERRO_GENERICA }, { status: 500 });
   }
 
   const valoresPorCampo = new Map(

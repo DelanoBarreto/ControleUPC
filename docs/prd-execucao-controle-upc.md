@@ -1,5 +1,7 @@
 # PRD de Execucao - Controle UPC
 
+> **Ultrapassado (auditoria de 10/12/2026).** Documento de junho/2026, anterior à mudança para escritórios e contas. Vale o [ESTADO_DO_PROJETO.md](../ESTADO_DO_PROJETO.md) e o [plano de execução](plano-desenvolvimento-controle-upc.md). Mantido só como histórico.
+
 ## 1. Proposito
 
 Documentar o estado atual do projeto Controle UPC, as decisoes ja tomadas, o que foi implementado e o que ainda falta para chegar a um sistema completo de prestacao de contas da UPC conforme a IN 01/2025.

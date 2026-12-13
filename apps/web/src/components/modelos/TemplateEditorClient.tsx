@@ -555,22 +555,30 @@ export function TemplateEditorClient({ campos, contexto, templateCodigo, titulo,
           <div className="mt-4 grid gap-3 md:grid-cols-3">
             <select
               className="rounded-full border border-slate-200 bg-white px-3 py-2 text-sm outline-none"
-              onChange={(event) => setAnexoEscopo(event.target.value)}
+              onChange={(event) => {
+                const scope = event.target.value;
+                setAnexoEscopo(scope);
+                if (scope === "modelo") setAnexoCampoId("");
+              }}
               value={anexoEscopo}
             >
               <option value="modelo">Anexo do modelo</option>
-              <option value="secao">Anexo da seção</option>
               <option value="campo">Anexo do campo</option>
-              <option value="responsavel">Anexo do responsável</option>
+              <option disabled value="secao">Anexo da seção (em breve)</option>
+              <option disabled value="responsavel">Anexo do responsável (em breve)</option>
             </select>
 
             <select
               className="rounded-full border border-slate-200 bg-white px-3 py-2 text-sm outline-none"
-              onChange={(event) => setAnexoCampoId(event.target.value)}
+              onChange={(event) => {
+                const fieldId = event.target.value;
+                setAnexoCampoId(fieldId);
+                setAnexoEscopo(fieldId ? "campo" : "modelo");
+              }}
               value={anexoCampoId}
             >
               <option value="">Sem campo específico</option>
-              {campos.map((campo) => (
+              {campos.filter((campo) => campo.permite_anexo).map((campo) => (
                 <option key={campo.id} value={campo.id}>
                   {campo.rotulo}
                 </option>
@@ -580,6 +588,7 @@ export function TemplateEditorClient({ campos, contexto, templateCodigo, titulo,
             <input
               className="rounded-full border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-[#2545d7]"
               onChange={(event) => setAnexoArquivo(event.target.files?.[0] ?? null)}
+              accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.webp"
               type="file"
             />
           </div>

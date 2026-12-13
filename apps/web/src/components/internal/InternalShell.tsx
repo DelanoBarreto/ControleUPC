@@ -39,7 +39,7 @@ export function InternalShell({ active, children, contexto }: InternalShellProps
           <div className="grid size-7 place-items-center rounded-[4px] border border-white/40 text-[11px] font-semibold">
             UPC
           </div>
-          <div className="text-sm font-medium">Controle UPC</div>
+          <div className="text-sm font-medium">ContasGov360</div>
         </div>
         <div className="flex items-center gap-4 text-xs">
           <span>{contexto?.municipio || "Municipio nao selecionado"}</span>

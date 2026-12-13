@@ -1,5 +1,7 @@
 # Plano Mestre - Controle UPC
 
+> **Ultrapassado (auditoria de 10/12/2026).** Documento de junho/2026, anterior à mudança para escritórios e contas. Vale o [ESTADO_DO_PROJETO.md](../ESTADO_DO_PROJETO.md) e o [plano de execução](plano-desenvolvimento-controle-upc.md). Mantido só como histórico.
+
 ## 1. Visao Geral
 
 O Controle UPC sera um sistema web para apoiar a montagem da prestacao de contas de gestao das Unidades Prestadoras de Contas (UPC), conforme os modelos, anexos e exigencias definidos pela IN 01/2025 do TCE-CE.

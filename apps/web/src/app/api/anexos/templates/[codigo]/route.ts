@@ -1,8 +1,24 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
+import { logarErro, MENSAGEM_ERRO_GENERICA } from "@/lib/api/erros";
+import { LIMITE_ANEXO_BYTES, validarArquivo } from "@/lib/api/upload";
 
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getAuthenticatedUser, getPrestacaoAccess, MUNICIPALITY_WRITE_PROFILES } from "@/lib/auth/server";
+import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
 const ATTACHMENTS_BUCKET = "anexos-upc";
+const attachmentFormSchema = z.object({
+  prestacao_contas_id: z.uuid(),
+  template_campo_id: z.union([z.literal(""), z.uuid()]),
+  escopo: z.enum(["modelo", "campo"])
+}).superRefine((payload, context) => {
+  if (payload.escopo === "campo" && !payload.template_campo_id) {
+    context.addIssue({ code: "custom", path: ["template_campo_id"], message: "Campo obrigatório." });
+  }
+  if (payload.escopo === "modelo" && payload.template_campo_id) {
+    context.addIssue({ code: "custom", path: ["template_campo_id"], message: "Campo não permitido neste escopo." });
+  }
+});
 const ALLOWED_EXTENSIONS = new Set([
   ".pdf",
   ".doc",
@@ -35,15 +51,26 @@ function isAllowedAttachment(filename: string) {
 }
 
 export async function GET(request: Request, context: RouteContext) {
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return NextResponse.json({ message: "Autenticação obrigatória." }, { status: 401 });
+  }
+
   const { codigo } = await context.params;
+  if (!/^[a-z0-9_]{1,64}$/.test(codigo)) {
+    return NextResponse.json({ message: "Código de template inválido." }, { status: 400 });
+  }
   const url = new URL(request.url);
   const prestacaoContasId = url.searchParams.get("prestacao_contas_id");
 
-  if (!prestacaoContasId) {
-    return NextResponse.json({ message: "prestacao_contas_id e obrigatorio." }, { status: 400 });
+  if (!prestacaoContasId || !z.uuid().safeParse(prestacaoContasId).success) {
+    return NextResponse.json({ message: "prestacao_contas_id inválido." }, { status: 400 });
+  }
+  if (!(await getPrestacaoAccess(user.id, prestacaoContasId))) {
+    return NextResponse.json({ message: "Acesso a prestacao nao autorizado." }, { status: 404 });
   }
 
-  const supabase = createSupabaseServerClient();
+  const supabase = createSupabaseAdminClient();
   const templateResult = await supabase
     .schema("controle_upc")
     .from("modelo_template")
@@ -69,7 +96,8 @@ export async function GET(request: Request, context: RouteContext) {
     .order("created_at", { ascending: false });
 
   if (error) {
-    return NextResponse.json({ message: error.message }, { status: 500 });
+    logarErro("anexos/templates/[codigo]/route.ts", error);
+    return NextResponse.json({ message: MENSAGEM_ERRO_GENERICA }, { status: 500 });
   }
 
   const anexos = await Promise.all(
@@ -93,15 +121,38 @@ export async function GET(request: Request, context: RouteContext) {
 }
 
 export async function POST(request: Request, context: RouteContext) {
-  const { codigo } = await context.params;
-  const formData = await request.formData();
-  const prestacaoContasId = String(formData.get("prestacao_contas_id") ?? "");
-  const templateCampoId = String(formData.get("template_campo_id") ?? "");
-  const escopo = String(formData.get("escopo") ?? "modelo");
-  const arquivo = formData.get("file");
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return NextResponse.json({ message: "Autenticação obrigatória." }, { status: 401 });
+  }
 
-  if (!prestacaoContasId.trim()) {
-    return NextResponse.json({ message: "prestacao_contas_id e obrigatorio." }, { status: 400 });
+  const { codigo } = await context.params;
+  if (!/^[a-z0-9_]{1,64}$/.test(codigo)) {
+    return NextResponse.json({ message: "Código de template inválido." }, { status: 400 });
+  }
+  let formData: FormData;
+  try {
+    formData = await request.formData();
+  } catch {
+    return NextResponse.json({ message: "Formulário de anexo inválido." }, { status: 400 });
+  }
+  const fields = attachmentFormSchema.safeParse({
+    prestacao_contas_id: String(formData.get("prestacao_contas_id") ?? ""),
+    template_campo_id: String(formData.get("template_campo_id") ?? ""),
+    escopo: String(formData.get("escopo") ?? "modelo")
+  });
+  if (!fields.success) {
+    return NextResponse.json({ message: "Dados do anexo inválidos." }, { status: 400 });
+  }
+  const { prestacao_contas_id: prestacaoContasId, template_campo_id: templateCampoId, escopo } = fields.data;
+  const uploadedFiles = formData.getAll("file");
+  if (uploadedFiles.length !== 1) {
+    return NextResponse.json({ message: "Envie exatamente um arquivo por solicitação." }, { status: 400 });
+  }
+  const arquivo = uploadedFiles[0];
+
+  if (!(await getPrestacaoAccess(user.id, prestacaoContasId, MUNICIPALITY_WRITE_PROFILES))) {
+    return NextResponse.json({ message: "Acesso a prestacao nao autorizado." }, { status: 404 });
   }
 
   if (!(arquivo instanceof File)) {
@@ -118,7 +169,12 @@ export async function POST(request: Request, context: RouteContext) {
     );
   }
 
-  const supabase = createSupabaseServerClient();
+  const problemaArquivo = await validarArquivo(arquivo, LIMITE_ANEXO_BYTES);
+  if (problemaArquivo) {
+    return NextResponse.json({ message: problemaArquivo.message }, { status: problemaArquivo.status });
+  }
+
+  const supabase = createSupabaseAdminClient();
   const templateResult = await supabase
     .schema("controle_upc")
     .from("modelo_template")
@@ -133,6 +189,19 @@ export async function POST(request: Request, context: RouteContext) {
     return NextResponse.json({ message: "Template nao encontrado." }, { status: 404 });
   }
 
+  if (templateCampoId) {
+    const fieldResult = await supabase
+      .schema("controle_upc")
+      .from("modelo_template_campo")
+      .select("id, permite_anexo")
+      .eq("id", templateCampoId)
+      .eq("template_id", templateResult.data.id)
+      .maybeSingle();
+    if (fieldResult.error || !fieldResult.data || !fieldResult.data.permite_anexo) {
+      return NextResponse.json({ message: "Campo não aceita anexos neste modelo." }, { status: 400 });
+    }
+  }
+
   const attachmentId = crypto.randomUUID();
   const safeName = sanitizeFileName(arquivo.name);
   const storagePath = `anexos-upc/${prestacaoContasId}/${codigo}/${attachmentId}/${safeName}`;
@@ -142,8 +211,9 @@ export async function POST(request: Request, context: RouteContext) {
   });
 
   if (uploadResult.error) {
+    logarErro("Falha ao enviar anexo para o Storage.", uploadResult.error.message);
     return NextResponse.json(
-      { message: "Falha ao enviar anexo para o Storage.", detail: uploadResult.error.message },
+      { message: "Falha ao enviar anexo para o Storage." },
       { status: 500 }
     );
   }
@@ -157,7 +227,7 @@ export async function POST(request: Request, context: RouteContext) {
       modelo_id: null,
       campo_modelo_id: null,
       template_id: templateResult.data.id,
-      template_campo_id: templateCampoId.trim() || null,
+      template_campo_id: templateCampoId || null,
       escopo,
       nome_original: arquivo.name,
       mime_type: arquivo.type || null,
@@ -171,8 +241,10 @@ export async function POST(request: Request, context: RouteContext) {
     .single();
 
   if (error || !data) {
+    await supabase.storage.from(ATTACHMENTS_BUCKET).remove([uploadResult.data.path]);
+    logarErro("Falha ao registrar anexo.", error?.message ?? "Anexo nao localizado.");
     return NextResponse.json(
-      { message: "Falha ao registrar anexo.", detail: error?.message ?? "Anexo nao localizado." },
+      { message: "Falha ao registrar anexo." },
       { status: 500 }
     );
   }

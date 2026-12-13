@@ -1,5 +1,7 @@
 # ARQUITETURA — Supabase Único para Sistemas SaaS
 
+> **Conflitante (auditoria de 10/12/2026).** Propõe um Supabase único para vários sistemas. A regra vigente é um banco por sistema, e o ContasGov360 usa banco próprio. Manter só como histórico até o Delano decidir.
+
 ## Cenário atual
 
 O projeto roda inicialmente em uma VPS Hostinger KVM 4 com Ubuntu 24.04 e EasyPanel.

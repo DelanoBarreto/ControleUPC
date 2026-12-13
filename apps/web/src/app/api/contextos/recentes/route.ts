@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
+import { logarErro, MENSAGEM_ERRO_GENERICA } from "@/lib/api/erros";
 
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getAuthenticatedUser, getAccessibleMunicipalityIds } from "@/lib/auth/server";
+import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
 type PrestacaoRow = {
   id: string;
@@ -54,18 +56,38 @@ function byId<T extends { id: string }>(rows: T[]) {
 }
 
 export async function GET() {
-  const supabase = createSupabaseServerClient();
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return NextResponse.json({ message: "Autenticação obrigatória." }, { status: 401 });
+  }
+
+  const supabase = createSupabaseAdminClient();
+
+  const municipioIds = await getAccessibleMunicipalityIds(user.id);
+  if (municipioIds.length === 0) return NextResponse.json({ contextos: [] });
+  const accessibleUpcs = await supabase
+    .schema("controle_upc")
+    .from("upc")
+    .select("id")
+    .in("municipio_id", municipioIds);
+  if (accessibleUpcs.error) {
+    return NextResponse.json({ message: "Falha ao listar UPCs autorizadas." }, { status: 500 });
+  }
+  const upcIdsPermitidas = (accessibleUpcs.data ?? []).map((upc) => upc.id);
+  if (upcIdsPermitidas.length === 0) return NextResponse.json({ contextos: [] });
 
   const prestacoesResult = await supabase
     .schema("controle_upc")
     .from("prestacao_contas")
     .select("id, upc_id, gestao_id, status, periodo_inicio, periodo_fim, created_at")
+    .in("upc_id", upcIdsPermitidas)
     .order("updated_at", { ascending: false })
     .limit(8);
 
   if (prestacoesResult.error) {
+    logarErro("Falha ao listar prestacoes recentes.", prestacoesResult.error.message);
     return NextResponse.json(
-      { message: "Falha ao listar prestacoes recentes.", detail: prestacoesResult.error.message },
+      { message: "Falha ao listar prestacoes recentes." },
       { status: 500 }
     );
   }
@@ -92,21 +114,23 @@ export async function GET() {
   ]);
 
   if (upcsResult.error) {
+    logarErro("Falha ao listar UPCs recentes.", upcsResult.error.message);
     return NextResponse.json(
-      { message: "Falha ao listar UPCs recentes.", detail: upcsResult.error.message },
+      { message: "Falha ao listar UPCs recentes." },
       { status: 500 }
     );
   }
 
   if (gestoesResult.error) {
+    logarErro("Falha ao listar gestoes recentes.", gestoesResult.error.message);
     return NextResponse.json(
-      { message: "Falha ao listar gestoes recentes.", detail: gestoesResult.error.message },
+      { message: "Falha ao listar gestoes recentes." },
       { status: 500 }
     );
   }
 
   const upcs = (upcsResult.data ?? []) as UpcRow[];
-  const municipioIds = unique(upcs.map((upc) => upc.municipio_id));
+  const municipioDataIds = unique(upcs.map((upc) => upc.municipio_id));
   const exercicioIds = unique(upcs.map((upc) => upc.exercicio_id));
   const unidadeGestoraIds = unique(upcs.map((upc) => upc.unidade_gestora_id));
 
@@ -115,7 +139,7 @@ export async function GET() {
       .schema("controle_upc")
       .from("municipio")
       .select("id, codigo_municipio, nome")
-      .in("id", municipioIds),
+      .in("id", municipioDataIds),
     supabase
       .schema("controle_upc")
       .from("exercicio")
@@ -129,16 +153,11 @@ export async function GET() {
   ]);
 
   if (municipiosResult.error || exerciciosResult.error || unidadesGestorasResult.error) {
-    return NextResponse.json(
-      {
-        message: "Falha ao montar contextos recentes.",
-        detail:
-          municipiosResult.error?.message ??
-          exerciciosResult.error?.message ??
-          unidadesGestorasResult.error?.message
-      },
-      { status: 500 }
+    logarErro(
+      "Falha ao montar contextos recentes.",
+      municipiosResult.error ?? exerciciosResult.error ?? unidadesGestorasResult.error
     );
+    return NextResponse.json({ message: "Falha ao montar contextos recentes." }, { status: 500 });
   }
 
   const upcById = byId(upcs);

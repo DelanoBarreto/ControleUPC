@@ -7,6 +7,26 @@ from .services import detectar_competencia, detectar_layout, parse_tabular_conte
 from .supabase_client import create_supabase_client
 
 BUCKET_IMPORTS = "sim-imports"
+TAMANHO_LOTE_INSERCAO = 500
+
+
+def _campo(item, nome):
+    return item.get(nome) if isinstance(item, dict) else getattr(item, nome, None)
+
+
+def listar_arquivos(storage, pasta: str) -> list[str]:
+    """Lista os arquivos de uma pasta do Storage, incluindo subpastas."""
+    encontrados: list[str] = []
+    for item in storage.list(pasta) or []:
+        nome = _campo(item, "name")
+        if not nome:
+            continue
+        caminho = f"{pasta}/{nome}"
+        if _campo(item, "id") is None and _campo(item, "metadata") is None:
+            encontrados.extend(listar_arquivos(storage, caminho))
+        else:
+            encontrados.append(caminho)
+    return encontrados
 
 
 def processar_lote(lote_id: str) -> ProcessamentoLoteSaida:
@@ -30,17 +50,14 @@ def processar_lote(lote_id: str) -> ProcessamentoLoteSaida:
         {"status": "processando", "started_at": agora}
     ).eq("id", lote_id).execute()
 
-    lista = supabase.storage.from_(BUCKET_IMPORTS).list(f"{lote['storage_base_path']}/original")
+    raiz = f"{lote['storage_base_path']}/original"
+    arquivos = listar_arquivos(supabase.storage.from_(BUCKET_IMPORTS), raiz)
     arquivos_processados = 0
     registros_brutos = 0
     erros = 0
 
-    for item in lista or []:
-        nome_arquivo = item.get("name") if isinstance(item, dict) else getattr(item, "name", None)
-        if not nome_arquivo:
-            continue
-
-        caminho = f"{lote['storage_base_path']}/original/{nome_arquivo}"
+    for caminho in arquivos:
+        nome_arquivo = caminho.rsplit("/", 1)[-1]
         download_result = supabase.storage.from_(BUCKET_IMPORTS).download(caminho)
         conteudo = (
             download_result
@@ -56,11 +73,11 @@ def processar_lote(lote_id: str) -> ProcessamentoLoteSaida:
             .table("importacao_arquivo")
             .select("id")
             .eq("lote_id", lote_id)
-            .eq("nome_original", nome_arquivo)
-            .single()
+            .eq("storage_path", caminho)
+            .limit(1)
             .execute()
         )
-        arquivo = arquivo_result.data
+        arquivo = (arquivo_result.data or [None])[0]
         if not arquivo:
             erros += 1
             continue
@@ -72,16 +89,20 @@ def processar_lote(lote_id: str) -> ProcessamentoLoteSaida:
         registros_brutos += len(parsed.registros)
         erros += len(parsed.erros)
 
-        for registro in parsed.registros:
+        linhas = [
+            {
+                "importacao_arquivo_id": arquivo["id"],
+                "layout_codigo": layout_codigo,
+                "competencia": competencia,
+                "linha": registro["linha"],
+                "conteudo_original": registro["conteudo_original"],
+                "dados": registro["dados"],
+            }
+            for registro in parsed.registros
+        ]
+        for inicio in range(0, len(linhas), TAMANHO_LOTE_INSERCAO):
             supabase.schema("sim_staging").table("sim_raw_registros").insert(
-                {
-                    "importacao_arquivo_id": arquivo["id"],
-                    "layout_codigo": layout_codigo,
-                    "competencia": competencia,
-                    "linha": registro["linha"],
-                    "conteudo_original": registro["conteudo_original"],
-                    "dados": registro["dados"],
-                }
+                linhas[inicio : inicio + TAMANHO_LOTE_INSERCAO]
             ).execute()
 
         status_arquivo = "concluido_com_erros" if parsed.erros else "concluido"

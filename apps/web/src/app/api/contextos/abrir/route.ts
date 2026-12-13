@@ -1,67 +1,63 @@
+import { validarCpf } from "@controle-upc/shared";
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getAuthenticatedUser, getMunicipalityAccessByCode, MUNICIPALITY_WRITE_PROFILES } from "@/lib/auth/server";
+import { logarErro, MENSAGEM_ERRO_GENERICA } from "@/lib/api/erros";
+import { parseJsonBody } from "@/lib/api/parse-json";
+import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
-type AbrirContextoPayload = {
-  codigo_municipio: string;
-  nome_municipio: string;
-  exercicio: number;
-  codigo_ug: string;
-  nome_ug: string;
-  nome_upc: string;
-  cpf_gestor: string;
-  nome_gestor: string;
-  periodo_inicio: string;
-  periodo_fim?: string | null;
-  tipo_prestacao?: string;
-};
+const dataSchema = z.iso.date();
+const abrirContextoSchema = z.object({
+  codigo_municipio: z.string().trim().min(1).max(20),
+  nome_municipio: z.string().trim().min(1).max(160),
+  exercicio: z.number().int().min(2000).max(2100),
+  codigo_ug: z.string().trim().min(1).max(40),
+  nome_ug: z.string().trim().min(1).max(200),
+  nome_upc: z.string().trim().min(1).max(200),
+  cpf_gestor: z.string().trim().refine(validarCpf, "CPF inválido."),
+  nome_gestor: z.string().trim().min(1).max(200),
+  periodo_inicio: dataSchema,
+  periodo_fim: dataSchema.nullable().optional(),
+  tipo_prestacao: z.string().trim().min(1).max(40).optional()
+}).superRefine((payload, context) => {
+  if (payload.periodo_fim && payload.periodo_fim < payload.periodo_inicio) {
+    context.addIssue({ code: "custom", path: ["periodo_fim"], message: "Data final anterior à inicial." });
+  }
+});
 
 export async function POST(request: Request) {
-  const payload = (await request.json()) as Partial<AbrirContextoPayload>;
-
-  const requiredFields: Array<keyof AbrirContextoPayload> = [
-    "codigo_municipio",
-    "nome_municipio",
-    "exercicio",
-    "codigo_ug",
-    "nome_ug",
-    "nome_upc",
-    "cpf_gestor",
-    "nome_gestor",
-    "periodo_inicio"
-  ];
-
-  const missing = requiredFields.filter((field) => {
-    const value = payload[field];
-    return value === undefined || value === null || String(value).trim() === "";
-  });
-
-  if (missing.length > 0) {
-    return NextResponse.json(
-      { message: "Campos obrigatorios ausentes.", missing },
-      { status: 400 }
-    );
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return NextResponse.json({ message: "Autenticação obrigatória." }, { status: 401 });
   }
 
-  const supabase = createSupabaseServerClient();
+  const parsed = await parseJsonBody(request, abrirContextoSchema);
+  if (parsed.response) return parsed.response;
+  const payload = parsed.data;
+
+  const membership = await getMunicipalityAccessByCode(
+    user.id,
+    payload.codigo_municipio,
+    MUNICIPALITY_WRITE_PROFILES
+  );
+  if (!membership) {
+    return NextResponse.json({ message: "Acesso ao municipio nao autorizado." }, { status: 403 });
+  }
+
+  const supabase = createSupabaseAdminClient();
 
   const municipioResult = await supabase
     .schema("controle_upc")
     .from("municipio")
-    .upsert(
-      {
-        codigo_municipio: String(payload.codigo_municipio).trim(),
-        nome: String(payload.nome_municipio).trim(),
-        uf: "CE"
-      },
-      { onConflict: "codigo_municipio" }
-    )
     .select("id, codigo_municipio, nome")
-    .single();
+    .eq("id", membership.municipioId)
+    .maybeSingle();
 
   if (municipioResult.error || !municipioResult.data) {
+    logarErro("Falha ao registrar municipio.", municipioResult.error?.message);
     return NextResponse.json(
-      { message: "Falha ao registrar municipio.", detail: municipioResult.error?.message },
+      { message: "Falha ao registrar municipio." },
       { status: 500 }
     );
   }
@@ -71,7 +67,7 @@ export async function POST(request: Request) {
     .from("exercicio")
     .upsert(
       {
-        ano: Number(payload.exercicio)
+        ano: payload.exercicio
       },
       { onConflict: "ano" }
     )
@@ -79,8 +75,9 @@ export async function POST(request: Request) {
     .single();
 
   if (exercicioResult.error || !exercicioResult.data) {
+    logarErro("Falha ao registrar exercicio.", exercicioResult.error?.message);
     return NextResponse.json(
-      { message: "Falha ao registrar exercicio.", detail: exercicioResult.error?.message },
+      { message: "Falha ao registrar exercicio." },
       { status: 500 }
     );
   }
@@ -92,8 +89,8 @@ export async function POST(request: Request) {
       {
         municipio_id: municipioResult.data.id,
         exercicio_id: exercicioResult.data.id,
-        codigo_ug: String(payload.codigo_ug).trim(),
-        nome_ug: String(payload.nome_ug).trim(),
+        codigo_ug: payload.codigo_ug,
+        nome_ug: payload.nome_ug,
         origem: "manual"
       },
       { onConflict: "municipio_id,exercicio_id,codigo_ug" }
@@ -102,8 +99,9 @@ export async function POST(request: Request) {
     .single();
 
   if (unidadeGestoraResult.error || !unidadeGestoraResult.data) {
+    logarErro("Falha ao registrar unidade gestora.", unidadeGestoraResult.error?.message);
     return NextResponse.json(
-      { message: "Falha ao registrar unidade gestora.", detail: unidadeGestoraResult.error?.message },
+      { message: "Falha ao registrar unidade gestora." },
       { status: 500 }
     );
   }
@@ -116,7 +114,7 @@ export async function POST(request: Request) {
         municipio_id: municipioResult.data.id,
         exercicio_id: exercicioResult.data.id,
         unidade_gestora_id: unidadeGestoraResult.data.id,
-        nome: String(payload.nome_upc).trim(),
+        nome: payload.nome_upc,
         situacao: "ativa",
         origem: "manual"
       },
@@ -126,28 +124,30 @@ export async function POST(request: Request) {
     .single();
 
   if (upcResult.error || !upcResult.data) {
+    logarErro("Falha ao registrar UPC.", upcResult.error?.message);
     return NextResponse.json(
-      { message: "Falha ao registrar UPC.", detail: upcResult.error?.message },
+      { message: "Falha ao registrar UPC." },
       { status: 500 }
     );
   }
 
-  const periodoInicio = String(payload.periodo_inicio).trim();
-  const periodoFim = payload.periodo_fim ? String(payload.periodo_fim).trim() : null;
-  const tipoPrestacao = payload.tipo_prestacao?.trim() || "anual";
+  const periodoInicio = payload.periodo_inicio;
+  const periodoFim = payload.periodo_fim || null;
+  const tipoPrestacao = payload.tipo_prestacao || "anual";
 
   const gestaoExistente = await supabase
     .schema("controle_upc")
     .from("gestao")
     .select("id, cpf_gestor, nome_gestor, periodo_inicio, periodo_fim")
     .eq("upc_id", upcResult.data.id)
-    .eq("cpf_gestor", String(payload.cpf_gestor).trim())
+    .eq("cpf_gestor", payload.cpf_gestor)
     .eq("periodo_inicio", periodoInicio)
     .maybeSingle();
 
   if (gestaoExistente.error) {
+    logarErro("Falha ao consultar gestao existente.", gestaoExistente.error.message);
     return NextResponse.json(
-      { message: "Falha ao consultar gestao existente.", detail: gestaoExistente.error.message },
+      { message: "Falha ao consultar gestao existente." },
       { status: 500 }
     );
   }
@@ -159,8 +159,8 @@ export async function POST(request: Request) {
         .from("gestao")
         .insert({
           upc_id: upcResult.data.id,
-          cpf_gestor: String(payload.cpf_gestor).trim(),
-          nome_gestor: String(payload.nome_gestor).trim(),
+          cpf_gestor: payload.cpf_gestor,
+          nome_gestor: payload.nome_gestor,
           periodo_inicio: periodoInicio,
           periodo_fim: periodoFim,
           tipo_prestacao: tipoPrestacao,
@@ -170,8 +170,9 @@ export async function POST(request: Request) {
         .single();
 
   if (gestaoResult.error || !gestaoResult.data) {
+    logarErro("Falha ao registrar gestao.", gestaoResult.error?.message);
     return NextResponse.json(
-      { message: "Falha ao registrar gestao.", detail: gestaoResult.error?.message },
+      { message: "Falha ao registrar gestao." },
       { status: 500 }
     );
   }
@@ -188,8 +189,9 @@ export async function POST(request: Request) {
     .maybeSingle();
 
   if (prestacaoExistente.error) {
+    logarErro("Falha ao consultar prestacao existente.", prestacaoExistente.error.message);
     return NextResponse.json(
-      { message: "Falha ao consultar prestacao existente.", detail: prestacaoExistente.error.message },
+      { message: "Falha ao consultar prestacao existente." },
       { status: 500 }
     );
   }
@@ -210,8 +212,9 @@ export async function POST(request: Request) {
         .single();
 
   if (prestacaoResult.error || !prestacaoResult.data) {
+    logarErro("Falha ao criar prestacao.", prestacaoResult.error?.message);
     return NextResponse.json(
-      { message: "Falha ao criar prestacao.", detail: prestacaoResult.error?.message },
+      { message: "Falha ao criar prestacao." },
       { status: 500 }
     );
   }

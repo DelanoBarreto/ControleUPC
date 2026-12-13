@@ -23,3 +23,15 @@ Comando previsto para desenvolvimento:
 ```powershell
 uvicorn app.main:app --reload --port 8000
 ```
+
+## Autenticação
+
+Todas as rotas, exceto `/health`, exigem o cabeçalho `Authorization: Bearer <WORKER_TOKEN>`.
+Defina `WORKER_TOKEN` no ambiente do worker (fora do Git). Sem a variável, o worker responde 503.
+
+## Testes
+
+```sh
+pip install fastapi httpx pytest pydantic python-multipart
+python -m pytest
+```

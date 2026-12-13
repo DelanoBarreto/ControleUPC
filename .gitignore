@@ -7,6 +7,8 @@ __pycache__/
 
 # Build output
 .next/
+.open-next/
+.wrangler/
 out/
 dist/
 build/
@@ -34,3 +36,4 @@ tmp/
 Resultados/
 output/
 .playwright-cli/
+supabase/.temp/

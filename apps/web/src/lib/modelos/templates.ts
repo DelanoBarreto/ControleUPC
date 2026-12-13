@@ -1,4 +1,4 @@
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
 export type CampoModeloTemplate = {
   id: string;
@@ -90,7 +90,7 @@ export function tituloModeloFromCodigo(codigo: string) {
 }
 
 export async function carregarCamposTemplate(codigo: string, fallback: CampoModeloTemplate[]) {
-  const supabase = createSupabaseServerClient();
+  const supabase = createSupabaseAdminClient();
 
   const templateResult = await supabase
     .schema("controle_upc")
@@ -137,7 +137,7 @@ export async function carregarCamposTemplate(codigo: string, fallback: CampoMode
 }
 
 export async function carregarFuncoesRol(fallback: FuncaoRolTemplate[]) {
-  const supabase = createSupabaseServerClient();
+  const supabase = createSupabaseAdminClient();
 
   const funcoesResult = await supabase
     .schema("controle_upc")

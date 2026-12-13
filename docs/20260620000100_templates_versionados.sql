@@ -1,3 +1,4 @@
+-- ULTRAPASSADO (auditoria de 10/12/2026): rascunho antigo. A migração oficial é supabase/migrations/20260620000100_modelos_in_templates_versionados.sql.
 -- Migration: templates versionados da IN (ADR-001)
 -- Evolui modelo_in / campo_modelo / campo_modelo_valor (criados em 20260611000100_initial_controle_upc.sql)
 -- para suportar: versão normativa, seções, quadros (campo único / tabela repetível / texto livre),
