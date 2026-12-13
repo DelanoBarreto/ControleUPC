@@ -1,16 +1,16 @@
 # Estado do Projeto — ContasGov360
 
-> **Retomada de 12/12/2026:** estado atual, pendências em ordem e texto para abrir um chat novo em [docs/RETOMADA-2026-12-12.md](docs/RETOMADA-2026-12-12.md).
+> **Retomada de 13/12/2026 (leia primeiro):** estado, autorizações do Delano, próximos passos em ordem e texto para abrir um chat novo em [docs/RETOMADA-2026-12-13.md](docs/RETOMADA-2026-12-13.md). A retomada de 12/12 ([RETOMADA-2026-12-12.md](docs/RETOMADA-2026-12-12.md)) fica como histórico.
 >
 > **Auditoria de 10/12/2026:** o que foi feito, onde estão o diagnóstico e o plano e o que falta decidir estão em [docs/RETOMADA-AUDITORIA.md](docs/RETOMADA-AUDITORIA.md). Leia antes de continuar.
 
-**Última atualização:** 12/12/2026 (Etapa 1 e login só com e-mail publicados no ambiente de testes, versão `19be5fb7`; migração de RLS aplicada no piloto). **Branch de trabalho:** `etapa-2-editor-consulta` (a partir da `main`; PR #1 já juntado). O repositório remoto ainda usa o nome [ControleUPC](https://github.com/DelanoBarreto/ControleUPC).
+**Última atualização:** 13/12/2026 (Etapas 1 a 3 publicadas no ambiente de testes, versão `52cf2493`; migração de RLS aplicada no piloto). **Branch de trabalho:** `etapa-2-editor-consulta` (commit `2963025`, sem PR ainda; PR #1 já juntado à `main` em `360aad6`). O repositório remoto ainda usa o nome [ControleUPC](https://github.com/DelanoBarreto/ControleUPC).
 
 ## Onde paramos
 
-**Fase atual:** piloto integrado publicado no ambiente de testes protegido pelo Cloudflare Access. A carteira abre após login e segue conta, município, exercício, UPC e Dossiê. O Modelo 01 grava rascunhos no Supabase isolado da VPS. A prévia em `/previa` segue demonstrativa e o fluxo integrado fica em `/piloto`.
+**Fase atual:** piloto integrado publicado no ambiente de testes, sem Cloudflare Access (desligado em 12/12) e com dados fictícios. A carteira abre após login e segue conta, município, exercício, UPC e Dossiê. O Modelo 01 grava rascunhos no Supabase isolado da VPS. A prévia em `/previa` segue demonstrativa e o fluxo integrado fica em `/piloto`.
 
-**Próximo passo concreto:** Cloudflare Access já desligado e fluxo validado no navegador (12/12). PR #1 juntado à `main` (`360aad6`). Seguem as Etapas 2 a 4 do [plano](docs/plano-de-desenvolvimento.md); a 2 (editor e modo consulta) está em andamento na branch `etapa-2-editor-consulta`. Estado exato em [RETOMADA-2026-12-12.md](docs/RETOMADA-2026-12-12.md). As solicitações de documentos virão depois, com avisos coordenados pelo AtendeFlow.
+**Próximo passo concreto:** Etapas 1 a 3 feitas e publicadas (versão `52cf2493`); Cloudflare Access desligado; telas do modelo antigo desligadas (404). Falta, com autorização já dada, mexer no banco do piloto (usuário leitor fictício, medir carteira em transação desfeita, limpar responsáveis de teste), testar o modo consulta e decidir a Etapa 4. Detalhes em [RETOMADA-2026-12-13.md](docs/RETOMADA-2026-12-13.md).
 
 ## Decisões vigentes
 
