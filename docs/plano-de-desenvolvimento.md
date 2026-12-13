@@ -23,6 +23,13 @@
 | 4 | **Carteira em volume** (A2, esforço pequeno para medir). Medir as buscas de `piloto/page.tsx` com 12 prefeituras fictícias. Se o custo justificar, propor consultas específicas para municípios e exercícios, mantendo a ordenação e o filtro por conta. | Registrar tempo, consultas e linhas antes de propor mudança. Validar o mesmo conjunto de opções em duas contas. A implementação de mudança em SQL ou banco passa por revisão própria. |
 | 5 | **Isolamento e legado** (A1, esforço médio). Conferir `docs/verificacao-rls.md`, a migração em `supabase/preparadas/` e sua reversão. Mapear uso de rotas que dependem de `lib/auth/server.ts`. | Demonstrar em banco descartável os comportamentos previstos para editor, leitor e contas distintas. Se o legado não for necessário ao piloto, recomendar sua restrição na aplicação preservando o código. A decisão do Delano sobre o legado e qualquer aplicação da migração são aprovações próprias. |
 
+### Andamento em 13/12/2026
+
+- **Etapa 2 (editor e modo consulta): feita e publicada** (versão `277d73bf`). Salvar destacado, foco devolvido, ações de edição ocultas para leitor.
+- **Etapa 3 (conflito): feita no código, ainda sem commit nem teste com duas sessões.** O servidor devolve `conflito` com a versão atual; o editor mostra o que mudou e oferece "Carregar a versão atual" ou "Salvar a minha por cima"; rascunhos idênticos não geram aviso. Testes: `conflito.test.ts` e `rol.test.ts`.
+- **Etapa 4 (carteira em volume): não medida.** A tela lê todas as linhas de `carteira_piloto` da conta para listar municípios e exercícios. A medição com 12 prefeituras fictícias exige inserir dados no banco do piloto (em transação desfeita ao fim) e depende de aprovação. Se pesar, a saída é uma visão do banco com municípios e exercícios distintos (migração a aprovar).
+- **Etapa 5 (isolamento e legado): mapeamento feito.** 10 rotas de API (`contextos`, `importacoes`, `modelos`, `anexos`) usam `lib/auth/server.ts` e o cliente administrativo (`SUPABASE_SERVICE_ROLE_KEY`/`SECRET_KEY`), que **não existe no Worker de testes**, e o desvio privado só permite as chamadas do piloto. Logo elas não funcionam no ambiente de testes. As telas `/dashboard`, `/modelos` e `/importacoes` ainda são alcançáveis pelos links da página inicial. Decisão pendente: ocultar esses links ou responder 404 nessas rotas até o modelo de contas substituí-las.
+
 Após validar o piloto, retomar as oportunidades de produto na ordem sugerida pelo diagnóstico. Convites, assinatura, cobranças e integrações seguem sujeitos às decisões já registradas. Nesta rodada, a aprovação solicitada é para a Etapa 1.
 
 ## Plano original — base `238842e`

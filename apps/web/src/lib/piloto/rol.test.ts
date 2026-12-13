@@ -45,3 +45,13 @@ describe("rascunhoPilotoSchema", () => {
     expect(rascunhoPilotoSchema.safeParse({ responsaveis: lista, revisado: false }).success).toBe(false);
   });
 });
+
+describe("ehConflito", () => {
+  it("reconhece o resultado de conflito e ignora os demais", async () => {
+    const { ehConflito } = await import("./rol");
+    const atual = { responsaveis: [], revisado: false };
+    expect(ehConflito({ conflito: { rascunho: atual, versao: "v" } })).toBe(true);
+    expect(ehConflito({ versao: "v" })).toBe(false);
+    expect(ehConflito({ erro: "x" })).toBe(false);
+  });
+});

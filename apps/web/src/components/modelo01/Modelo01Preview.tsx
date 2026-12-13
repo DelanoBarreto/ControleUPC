@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, Plus } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import styles from "./Modelo01Preview.module.css";
+import { descreverDiferencas, rascunhosIguais } from "./conflito";
 import { funcoesPiloto } from "@/lib/piloto/rol";
 import {
   salvarRascunhoRol,
@@ -38,10 +39,14 @@ export function Modelo01Preview({ contexto }: { contexto: ContextoUpc }) {
   );
 }
 
+export type ResultadoEditor = string | { conflito: { atual: RascunhoRol; adotar: () => void } } | undefined;
+
+type ConflitoAberto = { atual: RascunhoRol; adotar: () => void; pendente: RascunhoRol; mensagem: string };
+
 export function EditorRol({ contexto, inicial, gravar, somenteLeitura = false }: {
   contexto: ContextoUpc;
   inicial: RascunhoRol | null;
-  gravar?: (dados: RascunhoRol) => Promise<string | undefined>;
+  gravar?: (dados: RascunhoRol) => Promise<ResultadoEditor>;
   somenteLeitura?: boolean;
 }) {
   const [rascunho, setRascunho] = useState<RascunhoRol>(inicial ?? { responsaveis: [], revisado: false });
@@ -51,7 +56,10 @@ export function EditorRol({ contexto, inicial, gravar, somenteLeitura = false }:
   const { exercicio } = contexto;
   const [salvando, setSalvando] = useState(false);
   const bloqueio = useRef(false);
-  const podeEditar = !somenteLeitura && !salvando;
+  const [conflito, setConflito] = useState<ConflitoAberto | null>(null);
+  const painelConflito = useRef<HTMLHeadingElement>(null);
+  const podeEditar = !somenteLeitura && !salvando && !conflito;
+  const diferencas = conflito ? descreverDiferencas(conflito.atual, rascunho) : [];
   const botaoAdicionar = useRef<HTMLButtonElement>(null);
   const editadoId = useRef<string | null>(null);
   const edicaoAnterior = useRef<Responsavel | null>(null);
@@ -75,10 +83,20 @@ export function EditorRol({ contexto, inicial, gravar, somenteLeitura = false }:
     setAviso("");
     try {
       if (gravar) {
-        const falha = await gravar(proximo);
-        if (falha) {
-          setErro(falha);
+        const resposta = await gravar(proximo);
+        if (typeof resposta === "string") {
+          setErro(resposta);
           return;
+        }
+        if (resposta) {
+          if (rascunhosIguais(resposta.conflito.atual, proximo)) {
+            // A outra pessoa gravou exatamente o mesmo conteúdo: não há o que escolher.
+            resposta.conflito.adotar();
+          } else {
+            // Outra pessoa salvou antes: nada é gravado até o editor escolher.
+            setConflito({ ...resposta.conflito, pendente: proximo, mensagem });
+            return;
+          }
         }
       } else {
         salvarRascunhoRol(contexto, proximo);
@@ -92,6 +110,27 @@ export function EditorRol({ contexto, inicial, gravar, somenteLeitura = false }:
       bloqueio.current = false;
       setSalvando(false);
     }
+  }
+
+  useEffect(() => {
+    if (conflito) painelConflito.current?.focus();
+  }, [conflito]);
+
+  function carregarVersaoAtual() {
+    if (!conflito) return;
+    conflito.adotar();
+    setRascunho(conflito.atual);
+    setEdicao(null);
+    setAviso("Versão atual carregada. Suas alterações não salvas foram descartadas.");
+    setConflito(null);
+  }
+
+  function manterMinhaVersao() {
+    if (!conflito) return;
+    const { pendente, mensagem } = conflito;
+    conflito.adotar();
+    setConflito(null);
+    salvar(pendente, mensagem);
   }
 
   function abrirEditor(responsavel: Responsavel) {
@@ -132,6 +171,19 @@ export function EditorRol({ contexto, inicial, gravar, somenteLeitura = false }:
       <div className={styles.feedback} aria-live="polite">
         {erro ? <p role="alert">{erro}</p> : aviso && <p>{aviso}</p>}
       </div>
+      {conflito && (
+        <section className={styles.conflito} role="alert" aria-labelledby="rol-conflito">
+          <h3 id="rol-conflito" ref={painelConflito} tabIndex={-1}>Outra pessoa alterou este rascunho</h3>
+          <p>Suas alterações ainda <strong>não foram salvas</strong> e continuam na tela.</p>
+          {diferencas.length > 0 && <ul className={styles.diferencas}>{diferencas.map((frase) => <li key={frase}>{frase}</li>)}</ul>}
+          <p>Escolha o que fazer:</p>
+          <div className="portfolio-context-actions">
+            <button className={`portfolio-outline-button ${styles.salvar}`} type="button" onClick={carregarVersaoAtual}>Carregar a versão atual</button>
+            <button className="portfolio-outline-button" type="button" onClick={manterMinhaVersao}>Salvar a minha por cima</button>
+          </div>
+          <p className={styles.dica}>Carregar descarta o que você digitou. Salvar por cima substitui o que a outra pessoa gravou.</p>
+        </section>
+      )}
       {!gravar && !somenteLeitura && <section className="portfolio-dossier-next" aria-label="Sugestão de preenchimento">
         <div>
           <h2>Sugestão de demonstração</h2>
@@ -194,8 +246,8 @@ export function EditorRol({ contexto, inicial, gravar, somenteLeitura = false }:
               <label className="portfolio-field"><span>Ato de designação (opcional)</span><input name="ato" disabled={salvando} maxLength={100} defaultValue={edicao.ato} /></label>
             </div>
             <div className="portfolio-context-actions">
-              <button className={`portfolio-outline-button ${styles.salvar}`} type="submit" disabled={salvando}>{salvando ? "Salvando…" : "Salvar no rascunho"}</button>
-              <button className="portfolio-outline-button" type="button" disabled={salvando} onClick={() => { setEdicao(null); setErro(""); }}>Cancelar</button>
+              <button className={`portfolio-outline-button ${styles.salvar}`} type="submit" disabled={salvando || Boolean(conflito)}>{salvando ? "Salvando…" : "Salvar no rascunho"}</button>
+              <button className="portfolio-outline-button" type="button" disabled={salvando || Boolean(conflito)} onClick={() => { setEdicao(null); setErro(""); }}>Cancelar</button>
             </div>
           </form>
         )}

@@ -102,9 +102,9 @@ export default function Home() {
                 </Link>
                 <Link
                   className="inline-flex min-w-[154px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/25 bg-white/12 px-5 py-3.5 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/18"
-                  href="/modelos/modelo-01"
+                  href="/previa"
                 >
-                  <span>Ver Modelo 01</span>
+                  <span>Ver a prévia</span>
                 </Link>
               </div>
 
@@ -259,16 +259,10 @@ export default function Home() {
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link
                   className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(135deg,#2b6dff_0%,#9b49ff_100%)] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-200 transition hover:-translate-y-0.5"
-                  href="/dashboard"
+                  href="/piloto"
                 >
-                  Ir para a dashboard
+                  Entrar no piloto
                   <ArrowRight className="size-4" />
-                </Link>
-                <Link
-                  className="inline-flex items-center gap-2 rounded-full border border-[#dce3ec] bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-                  href="/importacoes"
-                >
-                  Abrir importação
                 </Link>
               </div>
             </article>

@@ -31,3 +31,9 @@
 .salvar:hover:not(:disabled) { background: #184d82; }
 .salvar:focus-visible { outline: 2px solid #1f5f9f; outline-offset: 2px; }
 .consulta { margin: 10px 0; padding: 10px 12px; border-radius: 8px; background: #eef3f8; color: #244c73; font-size: 14px; }
+.conflito { margin: 12px 0; padding: 14px 16px; border: 1px solid #c9852b; border-radius: 8px; background: #fff7ea; display: grid; gap: 10px; }
+.conflito h3 { margin: 0; font-size: 16px; font-weight: 700; color: #7a4a0b; }
+.conflito h3:focus-visible { outline: 2px solid #1f5f9f; outline-offset: 2px; }
+.conflito p { margin: 0; font-size: 14px; }
+.dica { color: #5a4a30; font-size: 13px; }
+.diferencas { margin: 0; padding-left: 20px; font-size: 14px; display: grid; gap: 4px; }

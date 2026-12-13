@@ -23,4 +23,9 @@ export const rascunhoPilotoSchema = z.object({
 export const versaoRascunho = z.uuid().nullable();
 
 export type RascunhoPiloto = z.infer<typeof rascunhoPilotoSchema>;
-export type ResultadoGravacao = { versao: string } | { erro: string };
+export type ConflitoRascunho = { rascunho: RascunhoPiloto; versao: string };
+export type ResultadoGravacao = { versao: string } | { erro: string } | { conflito: ConflitoRascunho };
+
+export function ehConflito(resultado: ResultadoGravacao): resultado is { conflito: ConflitoRascunho } {
+  return "conflito" in resultado;
+}

@@ -40,6 +40,10 @@ export async function guardarModelo01(entrada: unknown): Promise<ResultadoGravac
     : await rascunhos.insert({ conta_id: conta, upc_id: upc, ...valores }).select("versao").single();
 
   if (resultado.error?.code === "23505" || (!resultado.error && !resultado.data)) {
+    // Outra sessão gravou primeiro: devolve a versão atual para o editor escolher o que fazer.
+    const atual = await rascunhos.select("responsaveis, revisado, versao").eq("conta_id", conta).eq("upc_id", upc).maybeSingle();
+    const lido = atual.data ? rascunhoPilotoSchema.safeParse(atual.data) : null;
+    if (!atual.error && lido?.success && atual.data) return { conflito: { rascunho: lido.data, versao: atual.data.versao as string } };
     return { erro: "O rascunho mudou em outra sessão. Reabra o Modelo 01 antes de editar novamente." };
   }
   if (resultado.error || !resultado.data) return { erro: "Não foi possível salvar o rascunho. Tente novamente." };
