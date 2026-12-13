@@ -27,3 +27,7 @@
   .record { grid-template-columns: minmax(0, 1fr) auto; }
   .record :global(.portfolio-record-name) { grid-column: 1 / -1; }
 }
+.salvar { background: #1f5f9f; border-color: #1f5f9f; color: #fff; font-weight: 700; }
+.salvar:hover:not(:disabled) { background: #184d82; }
+.salvar:focus-visible { outline: 2px solid #1f5f9f; outline-offset: 2px; }
+.consulta { margin: 10px 0; padding: 10px 12px; border-radius: 8px; background: #eef3f8; color: #244c73; font-size: 14px; }

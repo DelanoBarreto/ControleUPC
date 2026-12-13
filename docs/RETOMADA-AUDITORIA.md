@@ -25,7 +25,7 @@ Para levar à `main` é preciso levar o backup junto. É decisão do Delano.
 ## Pendente — decisões do Delano (nada disso foi feito)
 1. **Token do worker:** em 11/12 verificou-se que o worker do ContasGov360 não roda em lugar nenhum (nem chamador nem agendador). Só vira tarefa ao publicar o worker: definir `WORKER_TOKEN` (ver `apps/worker/README.md`).
 2. ~~Aplicar a migração preparada~~ — **FEITO em 11/12/2026** no banco do piloto (VPS), com backup em `/home/delano/backups-contasgov360/` (fora do Git). Teste `supabase/tests/rls-piloto.sql`: 13 verificações ok. Desfazer: `supabase/rollbacks/`.
-3. **Como levar as branches empilhadas à `main`:** PR #1 aberto em 11/12 (merge normal, ainda não feito).
+3. **Como levar as branches empilhadas à `main`:** PR #1 aberto em 11/12 e **juntado à `main` em 12/12/2026** (merge normal, commit `360aad6`).
 
 ## Regras
 Banco, deploy, segredos e produção só com aprovação explícita do Delano. Commit e push só quando ele pedir. Nunca imprimir segredos. Não iniciar a pilha Supabase na VPS com portas em `0.0.0.0`.

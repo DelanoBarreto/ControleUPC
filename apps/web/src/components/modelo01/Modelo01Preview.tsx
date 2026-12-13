@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowLeft, Plus } from "lucide-react";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import styles from "./Modelo01Preview.module.css";
 import { funcoesPiloto } from "@/lib/piloto/rol";
 import {
@@ -52,6 +52,20 @@ export function EditorRol({ contexto, inicial, gravar, somenteLeitura = false }:
   const [salvando, setSalvando] = useState(false);
   const bloqueio = useRef(false);
   const podeEditar = !somenteLeitura && !salvando;
+  const botaoAdicionar = useRef<HTMLButtonElement>(null);
+  const editadoId = useRef<string | null>(null);
+  const edicaoAnterior = useRef<Responsavel | null>(null);
+
+  // Ao fechar o formulário (salvar ou cancelar), devolve o foco ao botão que o abriu.
+  useEffect(() => {
+    if (edicaoAnterior.current && !edicao) {
+      const botaoEditar = editadoId.current
+        ? document.querySelector<HTMLButtonElement>(`[data-editar="${editadoId.current}"]`)
+        : null;
+      (botaoEditar ?? botaoAdicionar.current)?.focus();
+    }
+    edicaoAnterior.current = edicao;
+  }, [edicao]);
 
   async function salvar(proximo: RascunhoRol, mensagem: string) {
     if (somenteLeitura || bloqueio.current) return;
@@ -83,6 +97,7 @@ export function EditorRol({ contexto, inicial, gravar, somenteLeitura = false }:
   function abrirEditor(responsavel: Responsavel) {
     setAviso("");
     setErro("");
+    editadoId.current = responsavel.id;
     setEdicao(responsavel);
   }
 
@@ -117,7 +132,7 @@ export function EditorRol({ contexto, inicial, gravar, somenteLeitura = false }:
       <div className={styles.feedback} aria-live="polite">
         {erro ? <p role="alert">{erro}</p> : aviso && <p>{aviso}</p>}
       </div>
-      {!gravar && <section className="portfolio-dossier-next" aria-label="Sugestão de preenchimento">
+      {!gravar && !somenteLeitura && <section className="portfolio-dossier-next" aria-label="Sugestão de preenchimento">
         <div>
           <h2>Sugestão de demonstração</h2>
           <p>Alex Pessoa Exemplo · Dirigente máximo</p>
@@ -134,17 +149,19 @@ export function EditorRol({ contexto, inicial, gravar, somenteLeitura = false }:
           Usar sugestão
         </button>
       </section>}
+      {somenteLeitura && <p className={styles.consulta} role="note">Modo consulta: você pode ver o rascunho, mas não alterá-lo.</p>}
       <section className="portfolio-results" aria-labelledby="rol-responsaveis">
         <div className="portfolio-results-summary">
           <h2 id="rol-responsaveis" className="portfolio-result-count">Responsáveis cadastrados</h2>
-          <button
+          {!somenteLeitura && <button
+            ref={botaoAdicionar}
             className="portfolio-outline-button"
             type="button"
             disabled={!podeEditar || Boolean(edicao)}
             onClick={() => abrirEditor({ id: crypto.randomUUID(), nome: "", funcao: funcoes[0], inicio: "", fim: "", ato: "", origem: "manual" })}
           >
             <Plus aria-hidden="true" size={17} /> Adicionar responsável
-          </button>
+          </button>}
         </div>
         {rascunho.responsaveis.length ? (
           <ul className="portfolio-city-list">
@@ -156,7 +173,7 @@ export function EditorRol({ contexto, inicial, gravar, somenteLeitura = false }:
                   {pessoa.ato && <span>Ato de designação: {pessoa.ato}</span>}
                 </div>
                 <span className="portfolio-status working">{pessoa.origem === "manual" ? "Cadastro manual" : "Sugestão fictícia"}</span>
-                <button aria-label={`Editar ${pessoa.nome}`} className="portfolio-outline-button" disabled={!podeEditar || Boolean(edicao)} onClick={() => abrirEditor(pessoa)} type="button">Editar</button>
+                {!somenteLeitura && <button aria-label={`Editar ${pessoa.nome}`} className="portfolio-outline-button" data-editar={pessoa.id} disabled={!podeEditar || Boolean(edicao)} onClick={() => abrirEditor(pessoa)} type="button">Editar</button>}
               </li>
             ))}
           </ul>
@@ -177,7 +194,7 @@ export function EditorRol({ contexto, inicial, gravar, somenteLeitura = false }:
               <label className="portfolio-field"><span>Ato de designação (opcional)</span><input name="ato" disabled={salvando} maxLength={100} defaultValue={edicao.ato} /></label>
             </div>
             <div className="portfolio-context-actions">
-              <button className="portfolio-outline-button" type="submit" disabled={salvando}>{salvando ? "Salvando…" : "Salvar no rascunho"}</button>
+              <button className={`portfolio-outline-button ${styles.salvar}`} type="submit" disabled={salvando}>{salvando ? "Salvando…" : "Salvar no rascunho"}</button>
               <button className="portfolio-outline-button" type="button" disabled={salvando} onClick={() => { setEdicao(null); setErro(""); }}>Cancelar</button>
             </div>
           </form>
@@ -189,14 +206,14 @@ export function EditorRol({ contexto, inicial, gravar, somenteLeitura = false }:
           <h2>Revisão do modelo</h2>
           <p>{rascunho.revisado ? (gravar ? "Modelo revisado." : "Revisado neste navegador.") : "Confira o rascunho antes de marcar como revisado."}</p>
         </div>
-        <button
+        {!somenteLeitura && <button
           className="portfolio-outline-button"
           type="button"
           disabled={!podeEditar || !rascunho.responsaveis.length || Boolean(edicao) || rascunho.revisado}
           onClick={() => salvar({ ...rascunho, revisado: true }, "Modelo 01 marcado como revisado.")}
         >
           Marcar como revisado
-        </button>
+        </button>}
       </section>
     </>
   );
