@@ -1,5 +1,4 @@
-﻿import { ArrowLeft, FileDown, FileSpreadsheet, Layers3, Upload } from "lucide-react";
-import Link from "next/link";
+﻿import { FileDown, FileSpreadsheet, Layers3 } from "lucide-react";
 import {
   carregarCamposTemplate,
   carregarFuncoesRol,
@@ -33,12 +32,6 @@ export type ValorCampoModelo = {
   observacao: string | null;
 };
 
-function buildImportacoesHref(prestacaoContasId: string) {
-  const params = new URLSearchParams();
-  if (prestacaoContasId.trim()) params.set("prestacao_contas_id", prestacaoContasId.trim());
-  return `/importacoes${params.size ? `?${params.toString()}` : ""}`;
-}
-
 type Modelo01PageProps = {
   searchParams?: Promise<{
     prestacao_contas_id?: string;
@@ -68,7 +61,6 @@ export default async function Modelo01Page({ searchParams }: Modelo01PageProps) 
     totalFuncoes: funcoes.length
   };
 
-  const importacoesHref = buildImportacoesHref(prestacaoContasId);
 
   return (
     <main className="min-h-screen bg-[linear-gradient(180deg,#edf2ff_0%,#f7f9fc_34%,#eef4f1_100%)] text-[#101828]">
@@ -107,20 +99,6 @@ export default async function Modelo01Page({ searchParams }: Modelo01PageProps) 
             </div>
 
             <div className="flex flex-wrap gap-3">
-              <Link
-                className="inline-flex min-w-[190px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#101828] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-black/20 ring-1 ring-white/20 transition hover:-translate-y-0.5"
-                href="/dashboard"
-              >
-                <ArrowLeft className="size-4 shrink-0" />
-                <span>Painel da prestaÃ§Ã£o</span>
-              </Link>
-              <Link
-                className="inline-flex min-w-[190px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#101828] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-black/20 ring-1 ring-white/20 transition hover:-translate-y-0.5 hover:bg-[#1f2937]"
-                href={importacoesHref}
-              >
-                <Upload className="size-4 shrink-0" />
-                <span className="whitespace-nowrap">Ir para importaÃ§Ãµes</span>
-              </Link>
             </div>
           </div>
         </div>

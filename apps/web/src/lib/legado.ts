@@ -1,6 +1,6 @@
-// Telas e rotas do modelo antigo (acesso por município e chave administrativa). Ficam desligadas (404)
+// Telas e rotas do modelo antigo (acesso por município e chave administrativa). Dashboard e Importação SIM foram apagados em 13/12/2026. Ficam desligadas (404)
 // no ambiente de testes até o modelo de contas substituí-las. Para religar: LEGADO_ATIVO=true.
-const prefixos = ["/dashboard", "/importacoes", "/modelos", "/api/contextos", "/api/importacoes", "/api/modelos", "/api/anexos"];
+const prefixos = ["/modelos", "/api/modelos", "/api/anexos"];
 
 export function rotaLegadaDesligada(pathname: string, ativo = process.env.LEGADO_ATIVO === "true") {
   if (ativo) return false;
