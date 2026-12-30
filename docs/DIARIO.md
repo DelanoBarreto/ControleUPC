@@ -1,5 +1,10 @@
 # Diário do ContasGov360
 
+## 30/12/2026 (noite)
+- Feito: login com mensagem própria para campo vazio ("Informe o e-mail." / "Informe a senha." / e-mail inválido), sem balão do navegador. 74/74 testes, typecheck e lint OK. Captura 390 px: `apps/web/output/playwright/login-campo-vazio-390.png` (sem rolagem lateral).
+- Próximo sem dependência: "mostrar senha" no login (CG3-022, o Delano deixou para a produção; decidir se antecipa).
+- Git: branch `correcoes/2026-12-30`.
+
 ## 30/12/2026 (tarde)
 - Feito: `build` passou (rotas /, /login, /piloto, /previa, modelos e APIs); typecheck, lint e 70/70 testes passaram. Corrigida a linha da Etapa 5 em `ESTADO_DO_PROJETO.md`.
 - Não feito: telas no navegador (precisa de login de teste e ambiente; fica para o Delano ou nova sessão).

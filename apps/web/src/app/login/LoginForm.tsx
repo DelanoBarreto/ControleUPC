@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, LoaderCircle } from "lucide-react";
+import { validarLogin } from "@/lib/auth/validar-login";
 import { entrar } from "./actions";
 
 type Props = {
@@ -20,6 +21,11 @@ export function LoginForm({ redirectTo, senhaOpcional = false }: Props) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
+    const aviso = validarLogin(email, password, senhaOpcional);
+    if (aviso) {
+      setMessage(aviso);
+      return;
+    }
     setIsSubmitting(true);
 
     try {
@@ -39,7 +45,7 @@ export function LoginForm({ redirectTo, senhaOpcional = false }: Props) {
   }
 
   return (
-    <form className="space-y-5" onSubmit={handleSubmit}>
+    <form className="space-y-5" noValidate onSubmit={handleSubmit}>
       <div className="space-y-2">
         <label className="block text-sm font-medium text-[#293241]" htmlFor="email">
           E-mail
@@ -51,7 +57,6 @@ export function LoginForm({ redirectTo, senhaOpcional = false }: Props) {
           name="email"
           onChange={(event) => setEmail(event.target.value)}
           placeholder="nome@prefeitura.gov.br"
-          required
           type="email"
           value={email}
         />
@@ -67,14 +72,13 @@ export function LoginForm({ redirectTo, senhaOpcional = false }: Props) {
           id="password"
           name="password"
           onChange={(event) => setPassword(event.target.value)}
-          required={!senhaOpcional}
           type="password"
           value={password}
         />
       </div>
 
       {message ? (
-        <p aria-live="polite" className="rounded-lg border border-[#f2c9c5] bg-[#fbeae9] px-3 py-2.5 text-sm text-[#8f1d16]">
+        <p aria-live="polite" role="alert" className="rounded-lg border border-[#f2c9c5] bg-[#fbeae9] px-3 py-2.5 text-sm text-[#8f1d16]">
           {message}
         </p>
       ) : null}
