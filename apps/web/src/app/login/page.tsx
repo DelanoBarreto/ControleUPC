@@ -1,6 +1,7 @@
 import { LockKeyhole, ShieldCheck } from "lucide-react";
 import { safeRedirectPath } from "@/lib/auth/redirect";
 import { loginTesteAtivo } from "@/lib/auth/login-teste";
+import { recuperacaoSenhaAtiva } from "@/lib/auth/recuperacao-senha";
 import { LoginForm } from "./LoginForm";
 
 type LoginPageProps = {
@@ -53,7 +54,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             <h2 className="text-2xl font-semibold tracking-tight">Entrar na plataforma</h2>
             <p className="text-sm leading-6 text-[#6b7280]">Use o e-mail associado ao seu convite.</p>
           </div>
-          <LoginForm redirectTo={redirectTo} senhaOpcional={loginTesteAtivo(process.env)} />
+          <LoginForm redirectTo={redirectTo} senhaOpcional={loginTesteAtivo(process.env)} recuperacaoAtiva={recuperacaoSenhaAtiva(process.env)} />
         </div>
       </section>
     </main>

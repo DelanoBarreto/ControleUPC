@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { opcoesCookieSessao } from "./cookies";
 import { configSessaoSupabase } from "./config-servidor";
 
-const PUBLIC_PATHS = new Set(["/", "/login", "/previa"]);
+const PUBLIC_PATHS = new Set(["/", "/login", "/login/esqueci-senha", "/previa"]);
 const AUTH_CACHE_HEADERS = ["cache-control", "expires", "pragma"] as const;
 
 function responseWithSessionCookies(source: NextResponse, target: NextResponse) {

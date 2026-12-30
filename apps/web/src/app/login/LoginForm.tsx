@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { validarLogin } from "@/lib/auth/validar-login";
@@ -9,9 +10,10 @@ import { entrar } from "./actions";
 type Props = {
   redirectTo: string;
   senhaOpcional?: boolean;
+  recuperacaoAtiva?: boolean;
 };
 
-export function LoginForm({ redirectTo, senhaOpcional = false }: Props) {
+export function LoginForm({ redirectTo, senhaOpcional = false, recuperacaoAtiva = false }: Props) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -87,6 +89,11 @@ export function LoginForm({ redirectTo, senhaOpcional = false }: Props) {
             {mostrarSenha ? <EyeOff aria-hidden="true" className="size-4" /> : <Eye aria-hidden="true" className="size-4" />}
           </button>
         </div>
+        {recuperacaoAtiva ? (
+          <Link className="inline-block text-sm text-[var(--azul-institucional)] hover:underline" href="/login/esqueci-senha">
+            Esqueci a senha
+          </Link>
+        ) : null}
       </div>
 
       {message ? (

@@ -1,5 +1,9 @@
 # Diário do ContasGov360
 
+## 30/12/2026 (noite, 4) — PARA REVISÃO
+- Feito: tela "Esqueci a senha" em `/login/esqueci-senha` (texto e fluxo prontos; resposta igual para e-mail existente ou não). O envio fica DESLIGADO: a tela avisa "ainda não está ativa" e o link no login só aparece com `RECUPERACAO_SENHA=ligada`. Para ligar: Delano configura o e-mail (SMTP) no Supabase e define essa variável no Worker. Captura 390 px: `apps/web/output/playwright/390-esqueci-senha.png`. Testes 76 OK.
+- Falta: página para escolher a nova senha após clicar no link do e-mail (só faz sentido com o e-mail configurado).
+
 ## 30/12/2026 (noite, 3)
 - Conferido em 390 px: `/login` e `/previa` sem rolagem lateral e legíveis (`apps/web/output/playwright/390-previa.png`). `/piloto` exige login com o banco do piloto, então não foi capturado (depende do Delano/ambiente).
 - Sem itens livres: restam só os do Delano (Cloudflare Access, senha de teste, preço anual, PR, "esqueci a senha" via e-mail do Supabase).
