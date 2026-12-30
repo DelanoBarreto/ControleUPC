@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, LoaderCircle } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { validarLogin } from "@/lib/auth/validar-login";
 import { entrar } from "./actions";
 
@@ -16,6 +16,7 @@ export function LoginForm({ redirectTo, senhaOpcional = false }: Props) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
+  const [mostrarSenha, setMostrarSenha] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -66,15 +67,26 @@ export function LoginForm({ redirectTo, senhaOpcional = false }: Props) {
         <label className="block text-sm font-medium text-[#293241]" htmlFor="password">
           Senha{senhaOpcional ? " (opcional no ambiente de teste)" : ""}
         </label>
-        <input
-          autoComplete="current-password"
-          className="min-h-12 w-full rounded-lg border border-[#cfd7e3] bg-white px-4 text-sm outline-none transition placeholder:text-[#667085] focus:border-[var(--azul-institucional)] focus:ring-4 focus:ring-[var(--azul-institucional)]/10"
-          id="password"
-          name="password"
-          onChange={(event) => setPassword(event.target.value)}
-          type="password"
-          value={password}
-        />
+        <div className="relative">
+          <input
+            autoComplete="current-password"
+            className="min-h-12 w-full rounded-lg border border-[#cfd7e3] bg-white pl-4 pr-12 text-sm outline-none transition placeholder:text-[#667085] focus:border-[var(--azul-institucional)] focus:ring-4 focus:ring-[var(--azul-institucional)]/10"
+            id="password"
+            name="password"
+            onChange={(event) => setPassword(event.target.value)}
+            type={mostrarSenha ? "text" : "password"}
+            value={password}
+          />
+          <button
+            aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
+            aria-pressed={mostrarSenha}
+            className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-lg text-[#667085] transition hover:text-[var(--azul-institucional)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--azul-institucional)]"
+            onClick={() => setMostrarSenha((atual) => !atual)}
+            type="button"
+          >
+            {mostrarSenha ? <EyeOff aria-hidden="true" className="size-4" /> : <Eye aria-hidden="true" className="size-4" />}
+          </button>
+        </div>
       </div>
 
       {message ? (

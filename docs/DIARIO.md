@@ -1,5 +1,10 @@
 # Diário do ContasGov360
 
+## 30/12/2026 (noite, 2)
+- Feito: botão "Mostrar/Ocultar senha" no login (CG3-022, decisão pequena adotada por ordem do orquestrador; Delano ajusta depois). Captura 390 px: `apps/web/output/playwright/login-mostrar-senha-390.png`, sem rolagem lateral. Typecheck, lint e testes OK.
+- Pulado: "esqueci a senha" (precisa de envio de e-mail do Supabase = configuração do Delano, ver CG3-022).
+- Git: branch `correcoes/2026-12-30`.
+
 ## 30/12/2026 (noite)
 - Feito: login com mensagem própria para campo vazio ("Informe o e-mail." / "Informe a senha." / e-mail inválido), sem balão do navegador. 74/74 testes, typecheck e lint OK. Captura 390 px: `apps/web/output/playwright/login-campo-vazio-390.png` (sem rolagem lateral).
 - Próximo sem dependência: "mostrar senha" no login (CG3-022, o Delano deixou para a produção; decidir se antecipa).
