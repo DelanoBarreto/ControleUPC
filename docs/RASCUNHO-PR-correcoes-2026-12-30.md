@@ -6,7 +6,8 @@
 - Login mostra "Informe o e-mail." / "Informe a senha." / e-mail inválido, em vez do balão do navegador.
 - Botão "Mostrar/Ocultar senha" no campo de senha.
 - Nova tela `/login/esqueci-senha`. O envio de e-mail fica desligado: sem `RECUPERACAO_SENHA=ligada` a tela avisa que a recuperação ainda não está ativa, e o link no login não aparece.
-- Docs: `ESTADO_DO_PROJETO.md` (Etapa 5 já feita), `docs/DIARIO.md`.
+- Docs: `ESTADO_DO_PROJETO.md` (Etapa 5 já feita), `docs/DIARIO.md`, rascunho desta PR e `docs/PROPOSTA-PRECO-ANUAL.md`.
+- Preço anual R$ 191,00 por UPC aplicado só nos textos (ESTADO, documento mestre, plano D2), marcado "a confirmar pelo Delano". Para voltar ao R$ 118,80, reverter o commit `95e8007`.
 
 ## Como testar
 - `corepack pnpm check` e `corepack pnpm test` (76 testes).
