@@ -1,5 +1,9 @@
 # Diário do ContasGov360
 
+## 30/12/2026 (noite, 3)
+- Conferido em 390 px: `/login` e `/previa` sem rolagem lateral e legíveis (`apps/web/output/playwright/390-previa.png`). `/piloto` exige login com o banco do piloto, então não foi capturado (depende do Delano/ambiente).
+- Sem itens livres: restam só os do Delano (Cloudflare Access, senha de teste, preço anual, PR, "esqueci a senha" via e-mail do Supabase).
+
 ## 30/12/2026 (noite, 2)
 - Feito: botão "Mostrar/Ocultar senha" no login (CG3-022, decisão pequena adotada por ordem do orquestrador; Delano ajusta depois). Captura 390 px: `apps/web/output/playwright/login-mostrar-senha-390.png`, sem rolagem lateral. Typecheck, lint e testes OK.
 - Pulado: "esqueci a senha" (precisa de envio de e-mail do Supabase = configuração do Delano, ver CG3-022).
