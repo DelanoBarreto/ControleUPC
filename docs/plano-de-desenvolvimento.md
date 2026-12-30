@@ -71,7 +71,7 @@ Etapa 4  Evolução do produto (P1–P3)               ← depois do piloto vali
 | # | Decisão | Opções | Recomendação |
 | --- | --- | --- | --- |
 | D1 | **Destino do legado** (`/dashboard`, `/importacoes`, `/modelos/*`, `/api/*` antigas, worker Python, tabela `usuario_municipio`) | **A)** Desligar do deploy do piloto e levar o login a `/piloto`; manter o código só como referência. **B)** Migrar tudo para o modelo de conta já. **C)** Manter os dois modelos. | **A agora, B depois** de a importação voltar ao fluxo. C mantém o risco de CG3-005. Consequência de A: perde-se a importação do SIM no piloto (já fora do fluxo obrigatório). |
-| D2 | **Preço anual** (anual R$ 118,80 por UPC; mensal R$ 19,90 × 12 = R$ 238,80) | confirmar 50% de desconto, ou corrigir o valor | Confirmar antes de qualquer cobrança (CG3-021) |
+| D2 | **Preço anual** (proposta de 30/12: anual R$ 191,00 por UPC, ver `docs/PROPOSTA-PRECO-ANUAL.md`; antes R$ 118,80; mensal R$ 19,90 × 12 = R$ 238,80) | confirmar 50% de desconto, ou corrigir o valor | Confirmar antes de qualquer cobrança (CG3-021) |
 | D3 | **Supabase único** (`docs/codex_supabase`) × um banco por sistema | manter como histórico ou apagar | Marcar como histórico (T08); apagar só se o Delano mandar |
 | D4 | **Renomear** repositório `ControleUPC` e pacotes `@controle-upc/*` | agora / depois do piloto | Depois do piloto validado; renomear gera mudança em lockfile, CI e deploy |
 

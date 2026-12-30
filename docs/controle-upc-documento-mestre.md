@@ -33,7 +33,7 @@ O cliente escolhe prefeitura, exercício, UPCs específicas ou **Todas**, e o ci
 | Ciclo | Preço por UPC | Exemplo com 10 UPCs |
 | --- | --- | --- |
 | Mensal | R$ 19,90 por mês | R$ 199,00 por mês |
-| Anual | R$ 118,80 por 12 meses, equivalente a R$ 9,90 por mês | R$ 1.188,00 no Pix. No cartão parcelado, mostrar juros aplicáveis, parcelas e total. |
+| Anual | R$ 191,00 por 12 meses, equivalente a R$ 15,92 por mês (proposta, a confirmar) | R$ 1.910,00 no Pix. No cartão parcelado, mostrar juros aplicáveis, parcelas e total. |
 
 A opção **Todas** usa a quantidade da contratação para calcular o preço e inclui novas UPCs oficiais da mesma prefeitura e exercício durante a vigência, sem adicional. Os termos do parcelamento dependem da confirmação com o provedor.
 

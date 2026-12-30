@@ -23,7 +23,7 @@
 | Dados do TCE | Consultar a API oficial e oferecer cadastro manual. O upload de CSV saiu do fluxo obrigatório. Divergências com o Tribunal são tratadas pela equipe e não bloqueiam a montagem. |
 | Acesso | A conta do escritório ou do profissional separa os dados. Colaboradores têm escopo por prefeitura, exercício e UPC. O destinatário de uma solicitação acessa somente o item atribuído. |
 | Saída | Assinatura digital interna e pasta web/ZIP por inciso. O usuário envia pelo eContas. |
-| Contratação | Mensal de R$ 19,90 por UPC ou anual de R$ 118,80 por UPC, com Pix à vista ou cartão parcelado conforme as condições a confirmar. Todas cobre unidades novas do mesmo município e exercício durante a vigência, sem adicional. |
+| Contratação | Mensal de R$ 19,90 por UPC ou anual de R$ 191,00 por UPC (proposta de 30/12, ≈20% de desconto; aguardando confirmação do Delano), com Pix à vista ou cartão parcelado conforme as condições a confirmar. Todas cobre unidades novas do mesmo município e exercício durante a vigência, sem adicional. |
 | Modelos | Manter textos oficiais e formatos versionados por exercício. O Modelo 01 é a primeira peça gerada. |
 
 ## Evidências e limites

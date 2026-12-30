@@ -1,5 +1,9 @@
 # Diário do ContasGov360
 
+## 30/12/2026 (noite, 6) — PARA REVISÃO
+- Feito: preço anual recomendado (R$ 191,00 por UPC) aplicado só nos textos: `ESTADO_DO_PROJETO.md`, documento mestre e plano (D2). Marcado "a confirmar". Nenhuma tela, banco ou cobrança envolvidos. Para voltar ao valor antigo, reverter o commit.
+- Pendente: Delano confirmar o valor (D2).
+
 ## 30/12/2026 (noite, 5) — PARA REVISÃO
 - Feito: rascunho do texto da PR (`docs/RASCUNHO-PR-correcoes-2026-12-30.md`, PR não aberta) e proposta de preço anual (`docs/PROPOSTA-PRECO-ANUAL.md`, recomenda R$ 191,00; nada alterado em tela ou documento mestre).
 
