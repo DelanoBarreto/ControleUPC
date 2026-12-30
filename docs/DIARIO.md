@@ -1,0 +1,14 @@
+# Diário do ContasGov360
+
+## 30/12/2026 (tarde)
+- Feito: `build` passou (rotas /, /login, /piloto, /previa, modelos e APIs); typecheck, lint e 70/70 testes passaram. Corrigida a linha da Etapa 5 em `ESTADO_DO_PROJETO.md`.
+- Não feito: telas no navegador (precisa de login de teste e ambiente; fica para o Delano ou nova sessão).
+- Em andamento: nada. Próximo: melhorias baixas (mensagem de campo obrigatório vazio) ou ver telas no navegador.
+- Git: branch nova `correcoes/2026-12-30` a partir da `main` (`a167f53`, já integrada).
+
+## 30/12/2026
+- Feito: nenhum código novo; corrigida a linha 13 de `ESTADO_DO_PROJETO.md` (Etapa 5 já feita). Sessão encerrada a pedido da sessão administracao-vps.
+- Estado herdado: Etapas 1 a 5 do piloto prontas (Etapa 5 removeu telas e rotas antigas de dashboard e importação, commit `a167f53`); Etapa 4 decidida sem ação.
+- Em andamento: nada.
+- Próximo passo: abrir o PR da branch `etapa-2-editor-consulta` (precisa do "pode" do Delano) e conferir o ambiente de testes.
+- Git: branch `etapa-2-editor-consulta`, último commit `a167f53`, igual à origem. Sem commit; pendentes no disco: `ESTADO_DO_PROJETO.md` (alterado) e `docs/DIARIO.md` (novo).
