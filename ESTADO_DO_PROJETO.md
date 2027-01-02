@@ -1,10 +1,12 @@
 # Estado do Projeto — ContasGov360
 
+> **Retomada de 30/12/2026 (leia primeiro):** branch de trabalho `correcoes/2026-12-30` (criada da `main` em `a167f53`; push já feito, sem PR). Feito: login com mensagens de campo vazio, botão mostrar senha, tela `/login/esqueci-senha` (envio DESLIGADO; só liga com `RECUPERACAO_SENHA=ligada` no Worker e e-mail configurado no Supabase), rascunho da PR em [docs/RASCUNHO-PR-correcoes-2026-12-30.md](docs/RASCUNHO-PR-correcoes-2026-12-30.md), preço anual proposto R$ 191,00 em [docs/PROPOSTA-PRECO-ANUAL.md](docs/PROPOSTA-PRECO-ANUAL.md) (a confirmar). Testes: 76/76, typecheck, lint e build OK. Próximo passo exato: ver `/piloto` em 390 px (exige login com o banco do piloto) e polir; depois, tela "nova senha" só se o e-mail do Supabase estiver configurado. Só o Delano: confirmar preço (D2), "pode" para abrir a PR, Cloudflare Access, senha de teste, e-mail do Supabase. Paradas obrigatórias: banco, deploy, Coolify, segredos, custo, `main`.
+>
 > **Retomada de 13/12/2026 (leia primeiro):** estado, autorizações do Delano, próximos passos em ordem e texto para abrir um chat novo em [docs/RETOMADA-2026-12-13.md](docs/RETOMADA-2026-12-13.md). A retomada de 12/12 ([RETOMADA-2026-12-12.md](docs/RETOMADA-2026-12-12.md)) fica como histórico.
 >
 > **Auditoria de 10/12/2026:** o que foi feito, onde estão o diagnóstico e o plano e o que falta decidir estão em [docs/RETOMADA-AUDITORIA.md](docs/RETOMADA-AUDITORIA.md). Leia antes de continuar.
 
-**Última atualização:** 13/12/2026 (Etapas 1 a 3 publicadas no ambiente de testes, versão `52cf2493`; migração de RLS aplicada no piloto). **Branch de trabalho:** `etapa-2-editor-consulta` (commit `2963025`, sem PR ainda; PR #1 já juntado à `main` em `360aad6`). O repositório remoto ainda usa o nome [ControleUPC](https://github.com/DelanoBarreto/ControleUPC).
+**Última atualização:** 30/12/2026 (ver retomada acima; antes, 13/12/2026 (Etapas 1 a 3 publicadas no ambiente de testes, versão `52cf2493`; migração de RLS aplicada no piloto). **Branch de trabalho:** `correcoes/2026-12-30` (antes `etapa-2-editor-consulta` (commit `2963025`, sem PR ainda; PR #1 já juntado à `main` em `360aad6`). O repositório remoto ainda usa o nome [ControleUPC](https://github.com/DelanoBarreto/ControleUPC).
 
 ## Onde paramos
 

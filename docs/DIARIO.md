@@ -1,5 +1,12 @@
 # Diário do ContasGov360
 
+## 01/01/2027 (fechamento da sessão de 30/12)
+- Feito (30/12): build e 76 testes OK; login com mensagem de campo vazio, mostrar senha e tela "esqueci a senha" (envio desligado); rascunho da PR; preço anual R$ 191,00 proposto (texto, a confirmar).
+- Em andamento: nada. Nada rodando em segundo plano.
+- Próximo: ver `/piloto` em 390 px (login do piloto); depois tela "nova senha" se houver e-mail no Supabase.
+- Delano: confirmar preço, "pode" da PR, Cloudflare Access, senha de teste, e-mail do Supabase.
+- Git: `correcoes/2026-12-30`, com retomada em `ESTADO_DO_PROJETO.md`; `RETOMADA-PARA-IA.md` é local (fora do Git).
+
 ## 30/12/2026 (noite, 7)
 - Feito: rascunho da PR atualizado com o preço anual. Sem itens livres; resta o que depende do Delano (ver bloco anterior).
 
